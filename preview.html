@@ -1,0 +1,2849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>$PBTC: Chronicles of Soltoshi — Demon Realm Tour</title>
+    <style>
+        /* ===================================================================
+           1. VISUAL DESIGN TOKENS & RESPONSIVE VOID-PURPLE LAYOUT
+           =================================================================== */
+        :root {
+            --bg-void: #070312;
+            --purple-core: #9333ea;
+            --purple-glow: #c084fc;
+            --pink-aria: #f472b6;
+            --cyan-kura: #38bdf8;
+            --gold-cap: #fbbf24;
+            --crimson-fud: #f43f5e;
+            --glass-bg: rgba(15, 7, 32, 0.88);
+            --glass-border: rgba(192, 132, 252, 0.52);
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-void);
+            color: #f8fafc;
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow: hidden;
+        }
+
+        #vn-shell {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            max-width: 1180px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            gap: 8px;
+            padding: 10px 12px 14px 12px;
+            overflow: hidden;
+        }
+
+        /* Animated multi-stop backdrops per chapter */
+        #backdrop {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            transition: background 0.85s ease, filter 0.35s ease;
+            overflow: hidden;
+        }
+
+        #backdrop::before {
+            content: "";
+            position: absolute;
+            inset: -25%;
+            background:
+                radial-gradient(circle at 22% 26%, rgba(244, 114, 182, 0.22), transparent 44%),
+                radial-gradient(circle at 78% 24%, rgba(56, 189, 248, 0.18), transparent 44%),
+                radial-gradient(circle at 52% 68%, rgba(168, 85, 247, 0.25), transparent 54%);
+            animation: auraDrift 14s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+
+        @keyframes auraDrift {
+            0% { transform: translate(-2%, -2%) scale(1); }
+            100% { transform: translate(2%, 2%) scale(1.06); }
+        }
+
+        .scene-woods {
+            background:
+                radial-gradient(circle at 50% 18%, rgba(192, 132, 252, 0.34), transparent 50%),
+                radial-gradient(circle at 24% 72%, rgba(56, 189, 248, 0.22), transparent 52%),
+                linear-gradient(180deg, #1b1646 0%, #2e1065 50%, #0d061d 100%);
+        }
+
+        .scene-meadow {
+            background:
+                radial-gradient(circle at 28% 22%, rgba(244, 114, 182, 0.42), transparent 50%),
+                radial-gradient(circle at 75% 26%, rgba(251, 191, 36, 0.24), transparent 52%),
+                linear-gradient(180deg, #3b0764 0%, #6d28d9 48%, #1e093b 100%);
+        }
+
+        .scene-waterfall {
+            background:
+                radial-gradient(circle at 50% 18%, rgba(56, 189, 248, 0.45), transparent 52%),
+                radial-gradient(circle at 78% 62%, rgba(168, 85, 247, 0.34), transparent 52%),
+                linear-gradient(180deg, #0c4a6e 0%, #1e1b4b 52%, #070414 100%);
+        }
+
+        .scene-citadel {
+            background:
+                radial-gradient(circle at 50% 16%, rgba(244, 63, 94, 0.45), transparent 52%),
+                radial-gradient(circle at 50% 56%, rgba(147, 51, 234, 0.36), transparent 60%),
+                linear-gradient(180deg, #3b0764 0%, #4c0519 52%, #070312 100%);
+        }
+
+        #fx-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* ===================================================================
+           2. DEDICATED FUD & DUD VISUAL LAYER (SHADOW DOUBT & FIZZLE SHARDS)
+           =================================================================== */
+        #fud-dud-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 6;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.32s ease;
+            overflow: hidden;
+            background:
+                repeating-linear-gradient(
+                    0deg,
+                    rgba(244, 63, 94, 0.06) 0px,
+                    rgba(244, 63, 94, 0.06) 2px,
+                    transparent 2px,
+                    transparent 6px
+                ),
+                radial-gradient(circle at 50% 45%, rgba(15, 23, 42, 0.22), rgba(76, 5, 25, 0.5));
+        }
+
+        #fud-dud-layer.fud-active {
+            opacity: 1;
+            animation: fudGlitchJitter 0.24s steps(2) infinite;
+        }
+
+        @keyframes fudGlitchJitter {
+            0% { transform: translate(0px, 0px); }
+            50% { transform: translate(-2px, 1px); }
+            100% { transform: translate(2px, -1px); }
+        }
+
+        .fud-tendril {
+            position: absolute;
+            top: -12%;
+            width: 18%;
+            height: 78%;
+            background: linear-gradient(180deg, rgba(9, 5, 20, 0.9), rgba(159, 18, 57, 0.38), transparent);
+            filter: blur(4px);
+            border-bottom-left-radius: 50%;
+            border-bottom-right-radius: 50%;
+            animation: tendrilSway 2.2s ease-in-out infinite alternate;
+        }
+
+        .fud-tendril.t1 { left: 6%; animation-delay: 0s; }
+        .fud-tendril.t2 { left: 41%; width: 22%; animation-delay: -0.7s; }
+        .fud-tendril.t3 { left: 75%; animation-delay: -1.3s; }
+
+        @keyframes tendrilSway {
+            0% { transform: skewX(-4deg) scaleY(0.95); }
+            100% { transform: skewX(5deg) scaleY(1.06); }
+        }
+
+        #fud-dud-banner {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(30, 10, 42, 0.94);
+            border: 1.5px solid #fb7185;
+            color: #fecdd3;
+            font-family: 'Courier New', monospace;
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            box-shadow: 0 4px 18px rgba(244, 63, 94, 0.45);
+            white-space: nowrap;
+        }
+
+        .shake {
+            animation: screenShake 0.42s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes screenShake {
+            10%, 90% { transform: translate3d(-3px, 1px, 0); }
+            20%, 80% { transform: translate3d(5px, -2px, 0); }
+            30%, 50%, 70% { transform: translate3d(-6px, 2px, 0); }
+            40%, 60% { transform: translate3d(6px, -1px, 0); }
+        }
+
+        #flash-overlay {
+            position: absolute;
+            inset: 0;
+            background: #ffffff;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 35;
+            transition: opacity 0.26s ease-out;
+        }
+
+        /* ===================================================================
+           3. TOP HUD & 6-TRACK CHIPTUNE SELECTOR
+           =================================================================== */
+        #top-hud {
+            position: relative;
+            z-index: 15;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: var(--glass-bg);
+            border: 1.5px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 8px 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(8px);
+        }
+
+        .brand-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pbtc-coin {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #a855f7, #581c87);
+            border: 2px solid var(--gold-cap);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Courier New', monospace;
+            font-weight: 900;
+            font-size: 14px;
+            color: #fef08a;
+            box-shadow: 0 0 12px rgba(168, 85, 247, 0.75);
+            animation: coinPulse 2.6s ease-in-out infinite;
+        }
+
+        @keyframes coinPulse {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.07) rotate(6deg); }
+        }
+
+        .chapter-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .chapter-page {
+            font-family: 'Courier New', monospace;
+            font-size: 10px;
+            font-weight: 900;
+            color: var(--gold-cap);
+            letter-spacing: 0.5px;
+        }
+
+        .chapter-name {
+            font-size: 13px;
+            font-weight: 800;
+            color: #f3e8ff;
+        }
+
+        .now-playing-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 1px;
+            font-family: 'Courier New', monospace;
+            font-size: 9.5px;
+            font-weight: 800;
+            color: #bae6fd;
+            letter-spacing: 0.4px;
+        }
+
+        .meters-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .meter-box {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 104px;
+        }
+
+        .meter-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .meter-track {
+            width: 100%;
+            height: 7px;
+            background: rgba(15, 23, 42, 0.88);
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            overflow: hidden;
+        }
+
+        .meter-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #fill-conviction {
+            background: linear-gradient(90deg, #9333ea, #f472b6, #fbbf24);
+        }
+
+        #fill-harmony {
+            background: linear-gradient(90deg, #0284c7, #38bdf8, #c084fc);
+        }
+
+        /* Dynamic Enemy Health Bar on Demon Encounter Stage */
+        #enemy-hp-hud {
+            position: absolute;
+            top: 8px;
+            right: 4px;
+            width: 178px;
+            background: rgba(20, 6, 36, 0.9);
+            border: 1.5px solid rgba(251, 113, 133, 0.78);
+            border-radius: 10px;
+            padding: 6px 9px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(6px);
+            opacity: 0;
+            transform: translateY(-6px);
+            transition: opacity 0.28s ease, transform 0.28s ease, border-color 0.25s ease;
+            pointer-events: none;
+            z-index: 8;
+        }
+
+        #enemy-hp-hud.enemy-hp-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        #enemy-hp-hud.enemy-hp-fud-heal {
+            border-color: #f43f5e;
+            box-shadow: 0 0 16px rgba(244, 63, 94, 0.55);
+        }
+
+        .enemy-hp-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 9.5px;
+            font-weight: 900;
+            color: #fecdd3;
+            margin-bottom: 4px;
+        }
+
+        #enemy-hp-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 112px;
+        }
+
+        #enemy-hp-val {
+            color: #fda4af;
+            white-space: nowrap;
+        }
+
+        .enemy-hp-track {
+            width: 100%;
+            height: 8px;
+            background: rgba(9, 5, 20, 0.92);
+            border: 1px solid rgba(251, 113, 133, 0.45);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        #enemy-hp-fill {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #e11d48, #f43f5e, #fbbf24);
+            border-radius: 999px;
+            transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+        }
+
+        #enemy-hp-hud.enemy-hp-fud-heal #enemy-hp-fill {
+            background: linear-gradient(90deg, #9f1239, #fb7185);
+        }
+
+        .hud-controls {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .hud-btn, .track-select {
+            background: rgba(46, 16, 101, 0.9);
+            border: 1.5px solid rgba(192, 132, 252, 0.6);
+            color: #f3e8ff;
+            border-radius: 8px;
+            padding: 6px 8px;
+            font-family: 'Courier New', monospace;
+            font-weight: 800;
+            font-size: 10px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .hud-btn:hover, .hud-btn.active, .track-select:hover, .track-select:focus {
+            background: #7e22ce;
+            border-color: var(--gold-cap);
+            color: #fef08a;
+            transform: translateY(-1px);
+            outline: none;
+        }
+
+        /* ===================================================================
+           4. SCALABLE <SVG> CHARACTER STAGE & IDLE ANIMATIONS
+           =================================================================== */
+        #character-stage {
+            position: relative;
+            z-index: 5;
+            flex: 1;
+            min-height: 225px;
+            max-height: 430px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            padding: 4px 14px 0 14px;
+            pointer-events: none;
+        }
+
+        .hero-duo-slot {
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            height: 100%;
+        }
+
+        .demon-slot {
+            display: flex;
+            align-items: flex-end;
+            justify-content: flex-end;
+            height: 100%;
+        }
+
+        .char-actor {
+            position: relative;
+            width: 174px;
+            height: 314px;
+            transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease, opacity 0.35s ease;
+            transform-origin: bottom center;
+        }
+
+        .char-actor svg,
+        .cast-card svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+            overflow: visible;
+            filter: drop-shadow(0 12px 20px rgba(8, 4, 20, 0.78));
+        }
+
+        .active-speaker {
+            transform: scale(1.04) translateY(-4px);
+            filter: drop-shadow(0 0 18px rgba(192, 132, 252, 0.62)) drop-shadow(0 0 12px rgba(244, 114, 182, 0.38));
+            opacity: 1;
+            z-index: 4;
+        }
+
+        .inactive-speaker {
+            transform: scale(0.96) translateY(2px);
+            filter: brightness(0.84) saturate(0.92);
+            opacity: 0.92;
+            z-index: 2;
+        }
+
+        .fud-sprite-filter {
+            filter: grayscale(0.58) contrast(0.92) brightness(0.84) !important;
+        }
+
+        .hidden-actor {
+            opacity: 0;
+            transform: translateX(48px) scale(0.95);
+            pointer-events: none;
+        }
+
+        @keyframes charBreathe {
+            0%, 100% { transform: translateY(0px) scaleY(1); }
+            50% { transform: translateY(-2.5px) scaleY(1.008); }
+        }
+
+        @keyframes runeFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-3.5px); }
+        }
+
+        @keyframes tailSway {
+            0%, 100% { transform: rotate(-3deg); }
+            50% { transform: rotate(3.5deg); }
+        }
+
+        @keyframes bowBounce {
+            0%, 100% { transform: translateY(0px) rotate(-2deg); }
+            50% { transform: translateY(-2px) rotate(3deg); }
+        }
+
+        @keyframes sparkleTwinkle {
+            0%, 100% { opacity: 0.35; transform: scale(0.85); }
+            50% { opacity: 1; transform: scale(1.18); }
+        }
+
+        @keyframes eyeBlink {
+            0%, 92%, 100% { transform: scaleY(1); }
+            95% { transform: scaleY(0.12); }
+        }
+
+        .anim-breathe {
+            animation: charBreathe 2.9s ease-in-out infinite;
+            transform-origin: 50% 94%;
+        }
+
+        .anim-breathe-alt {
+            animation: charBreathe 3.2s ease-in-out 0.35s infinite;
+            transform-origin: 50% 94%;
+        }
+
+        .anim-float {
+            animation: runeFloat 2.4s ease-in-out infinite;
+        }
+
+        .anim-tail {
+            animation: tailSway 3.1s ease-in-out infinite;
+            transform-box: fill-box;
+            transform-origin: left center;
+        }
+
+        .anim-bow {
+            animation: bowBounce 2.6s ease-in-out infinite;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        .anim-sparkle {
+            animation: sparkleTwinkle 2.1s ease-in-out infinite;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        .anim-blink {
+            animation: eyeBlink 4.4s infinite;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        @media (max-width: 720px) {
+            #character-stage {
+                min-height: 200px;
+                max-height: 268px;
+                padding: 2px 4px 0 4px;
+            }
+            .char-actor {
+                width: 100px;
+                height: 210px;
+            }
+            .demon-slot .char-actor {
+                width: 112px;
+                height: 218px;
+            }
+            #enemy-hp-hud {
+                top: 4px;
+                right: 2px;
+                width: 136px;
+                padding: 5px 7px;
+            }
+            .enemy-hp-top {
+                font-size: 8.5px;
+            }
+            #enemy-hp-name {
+                max-width: 82px;
+            }
+        }
+
+        /* ===================================================================
+           5. DIALOGUE BOX, NEGATIVE FUD CHOICES & GOLD-ZONE QTE TIMING BAR
+           =================================================================== */
+        #vn-dialogue-panel {
+            position: relative;
+            z-index: 20;
+            background: var(--glass-bg);
+            border: 2px solid var(--glass-border);
+            border-radius: 18px;
+            padding: 12px 15px;
+            box-shadow: 0 12px 34px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(10px);
+        }
+
+        #vn-dialogue-panel.fud-panel {
+            border-color: #fb7185;
+            box-shadow: 0 12px 32px rgba(76, 5, 25, 0.85), inset 0 1px 0 rgba(251, 113, 133, 0.28);
+        }
+
+        .speaker-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+        }
+
+        .speaker-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 0.6px;
+            border: 1.5px solid rgba(255, 255, 255, 0.35);
+        }
+
+        .badge-aria {
+            background: linear-gradient(90deg, #7e22ce, #db2777);
+            color: #fdf4ff;
+        }
+
+        .badge-kura {
+            background: linear-gradient(90deg, #1d4ed8, #7e22ce);
+            color: #e0f2fe;
+        }
+
+        .badge-demon {
+            background: linear-gradient(90deg, #450a0a, #1e1b4b);
+            color: #fecdd3;
+            border-color: rgba(244, 63, 94, 0.75);
+        }
+
+        .badge-fud {
+            background: linear-gradient(90deg, #4c0519, #1e293b);
+            color: #fda4af;
+            border-color: #fb7185;
+        }
+
+        .expression-tag {
+            font-size: 11px;
+            font-weight: 800;
+            color: #d8b4fe;
+            letter-spacing: 0.4px;
+        }
+
+        #dialogue-text {
+            font-size: 15px;
+            line-height: 1.55;
+            color: #f8fafc;
+            min-height: 58px;
+            cursor: pointer;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+        }
+
+        @media (max-width: 720px) {
+            #dialogue-text {
+                font-size: 13.5px;
+                min-height: 48px;
+            }
+        }
+
+        #choices-container {
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .choice-btn {
+            width: 100%;
+            text-align: left;
+            background: linear-gradient(90deg, rgba(59, 7, 100, 0.92), rgba(30, 27, 75, 0.92));
+            border: 1.5px solid var(--purple-glow);
+            border-radius: 11px;
+            padding: 10px 14px;
+            color: #f3e8ff;
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            transition: all 0.16s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+        }
+
+        .choice-btn:hover, .choice-btn:active {
+            background: linear-gradient(90deg, #7e22ce, #be185d);
+            border-color: var(--gold-cap);
+            color: #fef08a;
+            transform: translateX(4px);
+        }
+
+        .choice-btn.choice-fud {
+            background: linear-gradient(90deg, rgba(76, 5, 25, 0.92), rgba(30, 41, 59, 0.92));
+            border-color: #fb7185;
+            color: #fecdd3;
+        }
+
+        .choice-btn.choice-fud:hover {
+            background: linear-gradient(90deg, #9f1239, #334155);
+            border-color: #fda4af;
+            color: #ffffff;
+        }
+
+        .choice-tag {
+            font-family: 'Courier New', monospace;
+            font-size: 10px;
+            font-weight: 900;
+            padding: 3px 7px;
+            border-radius: 6px;
+            background: rgba(0, 0, 0, 0.48);
+            color: #fde047;
+            white-space: nowrap;
+        }
+
+        .choice-fud .choice-tag {
+            color: #fda4af;
+        }
+
+        #qte-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+            padding: 10px;
+            background: rgba(30, 10, 60, 0.92);
+            border: 1.5px solid #f472b6;
+            border-radius: 12px;
+        }
+
+        .qte-title {
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            font-weight: 900;
+            color: #fef08a;
+            text-align: center;
+        }
+
+        .qte-track {
+            position: relative;
+            width: 100%;
+            max-width: 380px;
+            height: 20px;
+            background: #090514;
+            border: 2px solid #a855f7;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        #qte-sweet-spot {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 36%;
+            width: 28%;
+            background: linear-gradient(90deg, rgba(251, 191, 36, 0.35), rgba(56, 189, 248, 0.72), rgba(251, 191, 36, 0.35));
+            border-left: 2px solid #fef08a;
+            border-right: 2px solid #fef08a;
+        }
+
+        #qte-cursor {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 8px;
+            background: #ffffff;
+            box-shadow: 0 0 10px #38bdf8, 0 0 16px #f472b6;
+            border-radius: 4px;
+            left: 0%;
+        }
+
+        #qte-strike-btn {
+            background: linear-gradient(90deg, #9333ea, #ec4899);
+            border: 2px solid #fef08a;
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            font-weight: 900;
+            font-size: 11px;
+            padding: 10px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(236, 72, 153, 0.55);
+        }
+
+        .dialogue-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 8px;
+            gap: 8px;
+        }
+
+        .hint-txt {
+            font-size: 11px;
+            color: #cbd5e1;
+        }
+
+        .next-btn {
+            background: linear-gradient(90deg, #7e22ce, #c026d3);
+            border: 1.5px solid var(--gold-cap);
+            color: #fef08a;
+            font-family: 'Courier New', monospace;
+            font-weight: 900;
+            font-size: 11px;
+            padding: 7px 14px;
+            border-radius: 9px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(192, 38, 211, 0.45);
+        }
+
+        /* ===================================================================
+           6. TITLE OVERLAY, ENDING OVERLAY & CHRONICLE LOG MODAL
+           =================================================================== */
+        .overlay-screen {
+            position: absolute;
+            inset: 0;
+            z-index: 50;
+            background: radial-gradient(circle at 50% 25%, rgba(88, 28, 135, 0.92), rgba(7, 3, 18, 0.97));
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 18px 16px 32px 16px;
+            text-align: center;
+            overflow-y: auto;
+        }
+
+        .overlay-hidden {
+            display: none !important;
+        }
+
+        .title-crest {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #a855f7, #4c1d95);
+            border: 3px solid var(--gold-cap);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Courier New', monospace;
+            font-weight: 900;
+            font-size: 22px;
+            color: #fef08a;
+            box-shadow: 0 0 28px rgba(168, 85, 247, 0.85);
+            margin-bottom: 8px;
+            animation: coinPulse 2.8s ease-in-out infinite;
+        }
+
+        .main-title {
+            font-weight: 900;
+            font-size: clamp(20px, 4.2vw, 33px);
+            background: linear-gradient(90deg, #f3e8ff, #f472b6, #fde047);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0 0 6px 0;
+            letter-spacing: 0.8px;
+        }
+
+        .sub-title {
+            font-family: 'Courier New', monospace;
+            font-size: 10px;
+            font-weight: 800;
+            color: #c084fc;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .cast-preview-row {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 10px;
+            margin: 4px 0 14px 0;
+            flex-wrap: wrap;
+        }
+
+        .cast-card {
+            background: rgba(30, 14, 62, 0.8);
+            border: 1.5px solid rgba(192, 132, 252, 0.48);
+            border-radius: 14px;
+            padding: 8px 10px;
+            width: 144px;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+        }
+
+        .cast-card h4 {
+            margin: 4px 0 2px 0;
+            font-size: 12px;
+            color: #fef08a;
+        }
+
+        .cast-card p {
+            margin: 0;
+            font-size: 10px;
+            color: #cbd5e1;
+        }
+
+        .primary-cta {
+            background: linear-gradient(90deg, #9333ea, #db2777);
+            border: 2px solid var(--gold-cap);
+            color: #fef08a;
+            font-family: 'Courier New', monospace;
+            font-weight: 900;
+            font-size: 12px;
+            padding: 13px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 6px 24px rgba(219, 39, 119, 0.55);
+            transition: transform 0.15s ease;
+        }
+
+        .primary-cta:hover {
+            transform: scale(1.04);
+        }
+
+        #log-modal {
+            background: rgba(7, 3, 18, 0.94);
+            z-index: 60;
+        }
+
+        .log-card {
+            width: 100%;
+            max-width: 680px;
+            background: rgba(24, 10, 50, 0.96);
+            border: 2px solid var(--purple-glow);
+            border-radius: 16px;
+            padding: 16px;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 75vh;
+        }
+
+        .log-entries {
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-right: 4px;
+        }
+
+        .log-item {
+            background: rgba(15, 6, 32, 0.85);
+            border-left: 3px solid var(--gold-cap);
+            padding: 8px 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.45;
+        }
+
+        .log-item strong {
+            color: var(--purple-glow);
+            display: block;
+            font-size: 11px;
+            margin-bottom: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div id="vn-shell">
+        <div id="backdrop" class="scene-woods"></div>
+        <canvas id="fx-canvas"></canvas>
+
+        <!-- DEDICATED FUD & DUD VISUAL LAYER -->
+        <div id="fud-dud-layer">
+            <div class="fud-tendril t1"></div>
+            <div class="fud-tendril t2"></div>
+            <div class="fud-tendril t3"></div>
+            <div id="fud-dud-banner">⚠ FUD DOUBT &amp; DUD FIZZLE LAYER ACTIVE ⚠</div>
+        </div>
+
+        <div id="flash-overlay"></div>
+
+        <!-- TOP HUD & 6-TRACK CHIPTUNE SELECTOR -->
+        <header id="top-hud">
+            <div class="brand-pill">
+                <div class="pbtc-coin">₿</div>
+                <div class="chapter-info">
+                    <span id="hud-page" class="chapter-page">CHAPTER 1 / 5 • WHISPERING WOODS</span>
+                    <span id="hud-chapter" class="chapter-name">Overture of the 19M Cap</span>
+                    <span id="hud-now-playing" class="now-playing-pill">♪ BGM: SOLTOSHI SYNTH QUEST (AUTO)</span>
+                </div>
+            </div>
+
+            <div class="meters-group">
+                <div class="meter-box">
+                    <div class="meter-label">
+                        <span style="color:#f472b6;">$PBTC CONVICTION</span>
+                        <span id="val-conviction">50%</span>
+                    </div>
+                    <div class="meter-track">
+                        <div id="fill-conviction" class="meter-fill" style="width:50%;"></div>
+                    </div>
+                </div>
+                <div class="meter-box">
+                    <div class="meter-label">
+                        <span style="color:#38bdf8;">DUO HARMONY</span>
+                        <span id="val-harmony">50%</span>
+                    </div>
+                    <div class="meter-track">
+                        <div id="fill-harmony" class="meter-fill" style="width:50%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hud-controls">
+                <select id="track-select" class="track-select" title="Select Chiptune Track">
+                    <option value="auto">BGM: AUTO SCENE</option>
+                    <option value="candy">1. CANDY CRYSTAL IDOL</option>
+                    <option value="synth">2. SOLTOSHI SYNTH QUEST</option>
+                    <option value="demon">3. CRIMSON DEMON RIFF</option>
+                    <option value="finale">4. 19M CAP FINALE</option>
+                    <option value="starlight">5. STARLIGHT MANA WALTZ</option>
+                    <option value="overdrive">6. HOLOGRAPHIC OVERDRIVE</option>
+                </select>
+                <button id="btn-auto" type="button" class="hud-btn">AUTO</button>
+                <button id="btn-log" type="button" class="hud-btn">LOG</button>
+                <button id="btn-bgm" type="button" class="hud-btn active">SND:ON</button>
+            </div>
+        </header>
+
+        <!-- SCALABLE <SVG> CHARACTER STAGE -->
+        <main id="character-stage">
+            <div id="enemy-hp-hud" aria-live="polite">
+                <div class="enemy-hp-top">
+                    <span id="enemy-hp-name">MALAKOR</span>
+                    <span id="enemy-hp-val">100 / 100</span>
+                </div>
+                <div class="enemy-hp-track">
+                    <div id="enemy-hp-fill" style="width:100%;"></div>
+                </div>
+            </div>
+            <div class="hero-duo-slot">
+                <div id="actor-aria" class="char-actor active-speaker"></div>
+                <div id="actor-kura" class="char-actor inactive-speaker"></div>
+            </div>
+            <div class="demon-slot">
+                <div id="actor-demon" class="char-actor demon-actor hidden-actor"></div>
+            </div>
+        </main>
+
+        <!-- VISUAL NOVEL DIALOGUE, NEGATIVE FUD CHOICES & GOLD-ZONE QTE PANEL -->
+        <section id="vn-dialogue-panel">
+            <div class="speaker-header">
+                <div id="speaker-badge" class="speaker-badge badge-aria">
+                    <span id="speaker-name">ARIA</span>
+                </div>
+                <span id="expression-label" class="expression-tag">HAPPY • CRYSTAL MIC IDOL WITCH</span>
+            </div>
+
+            <div id="dialogue-text"></div>
+
+            <div id="choices-container"></div>
+
+            <div id="qte-container">
+                <div id="qte-prompt" class="qte-title">⚡ TAP STRIKE IN THE GOLD ZONE! ⚡</div>
+                <div class="qte-track">
+                    <div id="qte-sweet-spot"></div>
+                    <div id="qte-cursor"></div>
+                </div>
+                <button id="qte-strike-btn" type="button">🎸 UNLEASH DUO CHORD!</button>
+            </div>
+
+            <div class="dialogue-footer">
+                <span id="footer-hint" class="hint-txt">Tap dialogue or [SPACE] / [ENTER] to continue</span>
+                <button id="next-btn" type="button" class="next-btn">NEXT ▶</button>
+            </div>
+        </section>
+
+        <!-- TITLE OVERLAY -->
+        <div id="title-screen" class="overlay-screen">
+            <div class="title-crest">₿</div>
+            <h1 class="main-title">$PBTC: CHRONICLES OF SOLTOSHI</h1>
+            <div class="sub-title">DEMON REALM TOUR • PURPLE BITCOIN ACTION VISUAL NOVEL</div>
+
+            <div class="cast-preview-row">
+                <div class="cast-card">
+                    <div id="preview-aria" style="height:178px;"></div>
+                    <h4>ARIA</h4>
+                    <p>Crystal Mic Idol Witch</p>
+                </div>
+                <div class="cast-card">
+                    <div id="preview-kura" style="height:178px;"></div>
+                    <h4>KURA</h4>
+                    <p>Guitar Axe Rocker Witch</p>
+                </div>
+                <div class="cast-card">
+                    <div id="preview-demon" style="height:178px;"></div>
+                    <h4>MALAKOR &amp; VOIDSHADE</h4>
+                    <p>FUD Wraith &amp; Abyssal Monolith</p>
+                </div>
+            </div>
+
+            <button id="btn-start-vn" type="button" class="primary-cta">▶ BEGIN DEMON REALM TOUR</button>
+        </div>
+
+        <!-- ENDING OVERLAY -->
+        <div id="ending-screen" class="overlay-screen overlay-hidden">
+            <div class="title-crest">₿</div>
+            <h2 id="ending-title" class="main-title">19M CAP ENCORE COMPLETE</h2>
+            <div id="ending-rank" class="sub-title">RANK S • SOLTOSHI HARMONY RESTORED</div>
+            <p id="ending-desc" style="max-width:560px;font-size:15px;line-height:1.6;color:#e9d5ff;margin:0 0 18px 0;"></p>
+            <button id="btn-replay-vn" type="button" class="primary-cta">↻ PLAY NEW TOUR RUN</button>
+        </div>
+
+        <!-- DIALOGUE HISTORY LOG MODAL -->
+        <div id="log-modal" class="overlay-screen overlay-hidden">
+            <div class="log-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-family:'Courier New',monospace;font-weight:900;font-size:12px;color:#fbbf24;">CHRONICLE LOG</span>
+                    <button id="btn-close-log" type="button" class="hud-btn">CLOSE ✕</button>
+                </div>
+                <div id="log-entries" class="log-entries"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (() => {
+        "use strict";
+
+        // ====================================================================
+        // 1. SOOTHING 6-TRACK WEB AUDIO CHIPTUNE SYNTHESIZER & SOUND EFFECTS
+        // ====================================================================
+        class SoltoshiChiptuneEngine {
+            constructor() {
+                this.ctx = null;
+                this.masterGain = null;
+                this.warmBus = null;
+                this.soundOn = true;
+                this.trackMode = 'auto';
+                this.sceneTrack = 'synth';
+                this.step = 0;
+                this.schedulerTimer = null;
+                this.nextNoteTime = 0;
+                this.currentScheduledTrackKey = null;
+
+                this.tracks = {
+                    candy: {
+                        label: 'CANDY CRYSTAL IDOL',
+                        bpm: 84,
+                        stepsPerBeat: 4,
+                        cutoff: 1650,
+                        q: 1.05,
+                        padGain: 0.022,
+                        leadWave: 'sine',
+                        arpWave: 'triangle',
+                        bassWave: 'sine',
+                        lead: [
+                            523.25, 0, 659.25, 0, 880.00, 0, 783.99, 659.25,
+                            587.33, 0, 739.99, 0, 880.00, 0, 659.25, 587.33
+                        ],
+                        arp: [
+                            349.23, 440.00, 523.25, 659.25, 523.25, 440.00, 349.23, 440.00,
+                            293.66, 349.23, 440.00, 587.33, 440.00, 349.23, 293.66, 349.23
+                        ],
+                        bass: [
+                            174.61, 0, 0, 0, 130.81, 0, 0, 0,
+                            146.83, 0, 0, 0, 110.00, 0, 0, 0
+                        ],
+                        chords: [
+                            [174.61, 261.63, 329.63, 440.00],
+                            [146.83, 220.00, 261.63, 349.23]
+                        ]
+                    },
+                    synth: {
+                        label: 'SOLTOSHI SYNTH QUEST',
+                        bpm: 78,
+                        stepsPerBeat: 2,
+                        cutoff: 1250,
+                        q: 0.9,
+                        padGain: 0.026,
+                        leadWave: 'triangle',
+                        arpWave: 'sine',
+                        bassWave: 'triangle',
+                        lead: [
+                            440.00, 0, 523.25, 587.33, 659.25, 0, 587.33, 493.88,
+                            440.00, 0, 392.00, 440.00, 493.88, 0, 587.33, 659.25
+                        ],
+                        arp: [
+                            220.00, 329.63, 440.00, 523.25, 329.63, 440.00, 659.25, 523.25,
+                            196.00, 293.66, 392.00, 493.88, 293.66, 392.00, 587.33, 493.88
+                        ],
+                        bass: [
+                            110.00, 0, 110.00, 0, 130.81, 0, 130.81, 0,
+                            98.00, 0, 98.00, 0, 123.47, 0, 123.47, 0
+                        ],
+                        chords: [
+                            [110.00, 164.81, 220.00, 277.18],
+                            [98.00, 146.83, 196.00, 246.94]
+                        ]
+                    },
+                    demon: {
+                        label: 'CRIMSON DEMON RIFF',
+                        bpm: 74,
+                        stepsPerBeat: 2,
+                        cutoff: 980,
+                        q: 1.3,
+                        padGain: 0.024,
+                        leadWave: 'triangle',
+                        arpWave: 'sine',
+                        bassWave: 'sine',
+                        lead: [
+                            293.66, 0, 349.23, 392.00, 440.00, 0, 392.00, 329.63,
+                            293.66, 0, 261.63, 293.66, 329.63, 0, 293.66, 246.94
+                        ],
+                        arp: [
+                            146.83, 220.00, 293.66, 349.23, 220.00, 293.66, 392.00, 349.23,
+                            123.47, 185.00, 246.94, 293.66, 185.00, 246.94, 329.63, 293.66
+                        ],
+                        bass: [
+                            73.42, 0, 0, 110.00, 73.42, 0, 0, 110.00,
+                            61.74, 0, 0, 92.50, 61.74, 0, 0, 92.50
+                        ],
+                        chords: [
+                            [146.83, 174.61, 220.00, 261.63],
+                            [123.47, 146.83, 185.00, 220.00]
+                        ]
+                    },
+                    finale: {
+                        label: '19M CAP FINALE',
+                        bpm: 82,
+                        stepsPerBeat: 2,
+                        cutoff: 1800,
+                        q: 0.85,
+                        padGain: 0.025,
+                        leadWave: 'sine',
+                        arpWave: 'triangle',
+                        bassWave: 'triangle',
+                        lead: [
+                            523.25, 0, 659.25, 783.99, 987.77, 0, 880.00, 783.99,
+                            659.25, 0, 783.99, 987.77, 1046.50, 0, 987.77, 783.99
+                        ],
+                        arp: [
+                            261.63, 392.00, 493.88, 659.25, 493.88, 392.00, 587.33, 659.25,
+                            196.00, 293.66, 392.00, 493.88, 392.00, 293.66, 440.00, 493.88
+                        ],
+                        bass: [
+                            130.81, 0, 261.63, 0, 130.81, 0, 261.63, 0,
+                            98.00, 0, 196.00, 0, 98.00, 0, 196.00, 0
+                        ],
+                        chords: [
+                            [130.81, 196.00, 246.94, 329.63],
+                            [196.00, 246.94, 293.66, 392.00]
+                        ]
+                    },
+                    starlight: {
+                        label: 'STARLIGHT MANA WALTZ',
+                        bpm: 90,
+                        stepsPerBeat: 3,
+                        cutoff: 1500,
+                        q: 1.0,
+                        padGain: 0.024,
+                        leadWave: 'sine',
+                        arpWave: 'sine',
+                        bassWave: 'triangle',
+                        lead: [
+                            440.00, 554.37, 659.25, 880.00, 739.99, 659.25,
+                            554.37, 440.00, 369.99, 440.00, 554.37, 659.25,
+                            587.33, 493.88, 369.99, 440.00
+                        ],
+                        arp: [
+                            220.00, 277.18, 329.63, 440.00, 554.37, 659.25,
+                            185.00, 220.00, 277.18, 369.99, 440.00, 554.37,
+                            146.83, 220.00, 277.18, 329.63
+                        ],
+                        bass: [
+                            110.00, 0, 0, 92.50, 0, 0,
+                            73.42, 0, 0, 82.41, 0, 0,
+                            110.00, 0, 0, 110.00
+                        ],
+                        chords: [
+                            [110.00, 220.00, 277.18, 329.63],
+                            [92.50, 185.00, 220.00, 277.18]
+                        ]
+                    },
+                    overdrive: {
+                        label: 'HOLOGRAPHIC OVERDRIVE',
+                        bpm: 76,
+                        stepsPerBeat: 2,
+                        cutoff: 1400,
+                        q: 0.95,
+                        padGain: 0.025,
+                        leadWave: 'triangle',
+                        arpWave: 'sine',
+                        bassWave: 'sine',
+                        lead: [
+                            392.00, 0, 440.00, 587.33, 659.25, 0, 587.33, 440.00,
+                            392.00, 0, 329.63, 392.00, 440.00, 0, 587.33, 659.25
+                        ],
+                        arp: [
+                            196.00, 293.66, 392.00, 493.88, 587.33, 493.88, 392.00, 293.66,
+                            164.81, 246.94, 329.63, 440.00, 493.88, 440.00, 329.63, 246.94
+                        ],
+                        bass: [
+                            98.00, 0, 98.00, 0, 82.41, 0, 82.41, 0,
+                            73.42, 0, 73.42, 0, 87.31, 0, 98.00, 0
+                        ],
+                        chords: [
+                            [196.00, 246.94, 293.66, 392.00],
+                            [164.81, 220.00, 246.94, 329.63]
+                        ]
+                    }
+                };
+            }
+
+            init() {
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    if (!this.ctx) {
+                        this.ctx = new AudioCtx();
+                        this.masterGain = this.ctx.createGain();
+                        this.masterGain.gain.setValueAtTime(this.soundOn ? 0.72 : 0.0001, this.ctx.currentTime);
+
+                        const lowpass = this.ctx.createBiquadFilter();
+                        lowpass.type = 'lowpass';
+                        lowpass.frequency.setValueAtTime(1500, this.ctx.currentTime);
+                        lowpass.Q.setValueAtTime(0.9, this.ctx.currentTime);
+
+                        const compressor = this.ctx.createDynamicsCompressor();
+                        compressor.threshold.setValueAtTime(-16, this.ctx.currentTime);
+                        compressor.knee.setValueAtTime(18, this.ctx.currentTime);
+                        compressor.ratio.setValueAtTime(4, this.ctx.currentTime);
+                        compressor.attack.setValueAtTime(0.02, this.ctx.currentTime);
+                        compressor.release.setValueAtTime(0.22, this.ctx.currentTime);
+
+                        lowpass.connect(compressor);
+                        compressor.connect(this.masterGain);
+                        this.masterGain.connect(this.ctx.destination);
+                        this.warmBus = lowpass;
+                    }
+                    if (this.ctx.state === 'suspended') {
+                        this.ctx.resume().catch(() => {});
+                    }
+                    this.setMuted(!this.soundOn);
+                    if (!this.schedulerTimer) {
+                        this.nextNoteTime = this.ctx.currentTime + 0.04;
+                        this.schedulerTimer = setInterval(() => this.scheduleAhead(), 60);
+                    }
+                } catch (_) {}
+            }
+
+            getActiveTrackKey() {
+                const key = this.trackMode === 'auto' ? this.sceneTrack : this.trackMode;
+                return this.tracks[key] ? key : 'synth';
+            }
+
+            getActiveTrack() {
+                return this.tracks[this.getActiveTrackKey()];
+            }
+
+            setMuted(muted) {
+                this.soundOn = !muted;
+                if (!this.ctx || !this.masterGain) return;
+                const now = this.ctx.currentTime;
+                this.masterGain.gain.cancelScheduledValues(now);
+                this.masterGain.gain.setTargetAtTime(this.soundOn ? 0.72 : 0.0001, now, 0.05);
+            }
+
+            playSoftVoice(freq, dur, type = 'sine', peakVol = 0.024, startTime = null, attack = 0.03, release = 0.09) {
+                if (!this.soundOn || !this.ctx || !this.warmBus || this.ctx.state !== 'running' || !freq) return;
+                try {
+                    const t0 = startTime !== null ? startTime : this.ctx.currentTime;
+                    const safeAttack = Math.min(attack, dur * 0.45);
+                    const safeRelease = Math.max(0.02, Math.min(release, dur * 0.6));
+                    const sustainEnd = Math.max(t0 + safeAttack, t0 + dur - safeRelease);
+
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, t0);
+
+                    gain.gain.setValueAtTime(0.0001, t0);
+                    gain.gain.linearRampToValueAtTime(peakVol, t0 + safeAttack);
+                    gain.gain.setValueAtTime(peakVol * 0.85, sustainEnd);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, sustainEnd + safeRelease);
+
+                    osc.connect(gain);
+                    gain.connect(this.warmBus);
+
+                    osc.start(t0);
+                    osc.stop(sustainEnd + safeRelease + 0.03);
+                } catch (_) {}
+            }
+
+            playLushPadChord(freqs, dur, peakVol, startTime) {
+                if (!Array.isArray(freqs) || !this.warmBus) return;
+                freqs.forEach((f, idx) => {
+                    this.playSoftVoice(
+                        f,
+                        dur,
+                        idx % 2 === 0 ? 'sine' : 'triangle',
+                        peakVol / Math.max(1, freqs.length * 0.65),
+                        startTime,
+                        0.12,
+                        0.26
+                    );
+                });
+            }
+
+            scheduleAhead() {
+                if (!this.soundOn || !this.ctx || !this.warmBus || this.ctx.state !== 'running') return;
+                const trackKey = this.getActiveTrackKey();
+                const tr = this.tracks[trackKey];
+                const now = this.ctx.currentTime;
+
+                if (this.currentScheduledTrackKey !== trackKey) {
+                    this.currentScheduledTrackKey = trackKey;
+                    this.warmBus.frequency.cancelScheduledValues(now);
+                    this.warmBus.frequency.setTargetAtTime(tr.cutoff, now, 0.14);
+                    this.warmBus.Q.setTargetAtTime(tr.q, now, 0.14);
+                }
+
+                const stepDur = 60 / tr.bpm / tr.stepsPerBeat;
+                if (this.nextNoteTime < now - 0.1) {
+                    this.nextNoteTime = now + 0.03;
+                }
+
+                while (this.nextNoteTime < now + 0.18) {
+                    const i = this.step % tr.lead.length;
+                    const t = this.nextNoteTime;
+
+                    const swell = trackKey === 'overdrive'
+                        ? 0.72 + 0.28 * Math.sin((this.step / 8) * Math.PI)
+                        : 1.0;
+
+                    if (i === 0 || i === 8) {
+                        const chordSet = tr.chords[(Math.floor(this.step / 8)) % tr.chords.length];
+                        this.playLushPadChord(chordSet, stepDur * 7.5, tr.padGain * swell, t);
+                    }
+
+                    if (tr.bass[i]) {
+                        this.playSoftVoice(tr.bass[i], stepDur * 1.6, tr.bassWave, 0.042 * swell, t, 0.02, 0.11);
+                    }
+                    if (tr.arp[i]) {
+                        this.playSoftVoice(tr.arp[i], stepDur * 1.15, tr.arpWave, 0.018 * swell, t, 0.018, 0.07);
+                    }
+                    if (tr.lead[i]) {
+                        this.playSoftVoice(tr.lead[i], stepDur * 1.45, tr.leadWave, 0.026 * swell, t, 0.025, 0.10);
+                    }
+
+                    this.nextNoteTime += stepDur;
+                    this.step += 1;
+                }
+            }
+
+            blip(voiceType = 'aria') {
+                const base = voiceType === 'aria' ? 587.33 : voiceType === 'kura' ? 440.00 : 293.66;
+                const jitter = ((this.step * 29) % 65);
+                this.playSoftVoice(base + jitter, 0.06, 'sine', 0.014, null, 0.008, 0.03);
+            }
+
+            sfxChoice(isFud = false) {
+                if (isFud) {
+                    this.playSoftVoice(246.94, 0.16, 'triangle', 0.026, null, 0.015, 0.08);
+                    this.playSoftVoice(196.00, 0.22, 'sine', 0.024, (this.ctx ? this.ctx.currentTime + 0.08 : null), 0.02, 0.12);
+                    return;
+                }
+                this.playSoftVoice(523.25, 0.11, 'sine', 0.028, null, 0.012, 0.06);
+                this.playSoftVoice(783.99, 0.18, 'triangle', 0.028, (this.ctx ? this.ctx.currentTime + 0.07 : null), 0.015, 0.10);
+            }
+
+            sfxChordClash(hit) {
+                const baseTime = this.ctx ? this.ctx.currentTime : 0;
+                if (hit) {
+                    [523.25, 659.25, 783.99, 1046.50].forEach((f, idx) => {
+                        this.playSoftVoice(f, 0.28, 'triangle', 0.03, baseTime + idx * 0.04, 0.02, 0.15);
+                    });
+                } else {
+                    this.playSoftVoice(293.66, 0.16, 'triangle', 0.025, baseTime, 0.015, 0.09);
+                    this.playSoftVoice(220.00, 0.22, 'sine', 0.024, baseTime + 0.08, 0.02, 0.12);
+                }
+            }
+        }
+
+        const sfx = new SoltoshiChiptuneEngine();
+
+        // ====================================================================
+        // 2. 2D <CANVAS> PARTICLE, MUSICAL NOTE & FIZZLING DUD SHARD ENGINE
+        // ====================================================================
+        const fxCanvas = document.getElementById('fx-canvas');
+        const fxCtx = fxCanvas ? fxCanvas.getContext('2d') : null;
+        let particles = [];
+        let particleMode = 'purple';
+
+        function resizeFxCanvas() {
+            if (!fxCanvas) return;
+            const rect = fxCanvas.parentElement.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            fxCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+            fxCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+            if (fxCtx) fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function initParticles(mode = 'purple') {
+            particleMode = mode;
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            const palette = mode === 'fud'
+                ? ['#f43f5e', '#94a3b8', '#64748b', '#e11d48']
+                : mode === 'candy'
+                    ? ['#f472b6', '#38bdf8', '#fde047', '#c084fc']
+                    : mode === 'crimson'
+                        ? ['#f43f5e', '#fbbf24', '#c084fc', '#fb7185']
+                        : ['#c084fc', '#f472b6', '#38bdf8', '#fef08a'];
+
+            particles = Array.from({ length: 28 }, (_, idx) => ({
+                x: ((idx * 97) % Math.max(200, w)),
+                y: ((idx * 61) % Math.max(200, h)),
+                vy: mode === 'fud' ? (0.85 + (idx % 4) * 0.35) : (0.45 + (idx % 5) * 0.22),
+                vx: Math.sin(idx) * (mode === 'fud' ? 0.9 : 0.45),
+                size: 3 + (idx % 4) * 1.3,
+                phase: idx * 0.7,
+                color: palette[idx % palette.length],
+                isNote: mode !== 'fud' && idx % 5 === 0,
+                isDudShard: mode === 'fud'
+            }));
+        }
+
+        function burstParticles(color = '#fef08a', count = 24, isDudShard = false) {
+            const w = window.innerWidth;
+            const h = window.innerHeight * 0.48;
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count;
+                const speed = (isDudShard ? 1.0 : 1.6) + (i % 4) * 0.8;
+                particles.push({
+                    x: w * 0.5,
+                    y: h,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed + (isDudShard ? 0.6 : -1.1),
+                    size: 3.5 + (i % 3),
+                    phase: i,
+                    color,
+                    isNote: !isDudShard && i % 3 === 0,
+                    isDudShard,
+                    burst: true,
+                    life: isDudShard ? 44 : 48
+                });
+            }
+        }
+
+        function renderFxLoop(now) {
+            if (fxCtx && fxCanvas) {
+                const w = fxCanvas.width / Math.min(window.devicePixelRatio || 1, 2);
+                const h = fxCanvas.height / Math.min(window.devicePixelRatio || 1, 2);
+                fxCtx.clearRect(0, 0, w, h);
+
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.x += p.vx + Math.sin(now * 0.002 + p.phase) * (p.isDudShard ? 0.75 : 0.35);
+                    p.y += p.vy;
+
+                    if (p.burst) {
+                        p.life -= 1;
+                        if (p.life <= 0) {
+                            particles.splice(i, 1);
+                            continue;
+                        }
+                    } else if (p.y > h + 20) {
+                        p.y = -18;
+                        p.x = ((p.x + 73) % Math.max(120, w));
+                    }
+
+                    fxCtx.save();
+                    fxCtx.globalAlpha = p.burst ? Math.max(0, p.life / 48) : (p.isDudShard ? 0.58 : 0.72);
+                    fxCtx.fillStyle = p.color;
+                    if (p.isNote) {
+                        fxCtx.font = 'bold 14px sans-serif';
+                        fxCtx.fillText('♪', p.x, p.y);
+                    } else if (p.isDudShard) {
+                        fxCtx.beginPath();
+                        fxCtx.moveTo(p.x, p.y - p.size);
+                        fxCtx.lineTo(p.x + p.size * 0.85, p.y + p.size * 0.6);
+                        fxCtx.lineTo(p.x - p.size * 0.75, p.y + p.size * 0.4);
+                        fxCtx.closePath();
+                        fxCtx.fill();
+                    } else {
+                        fxCtx.beginPath();
+                        fxCtx.arc(p.x, p.y, p.size * 0.65, 0, Math.PI * 2);
+                        fxCtx.fill();
+                    }
+                    fxCtx.restore();
+                }
+            }
+            requestAnimationFrame(renderFxLoop);
+        }
+
+        // ====================================================================
+        // 3. CRISP SCALABLE <SVG> CHARACTER RENDERER
+        //    - Aria (purple/pink idol witch with antlers, fawn ears, tail & mic)
+        //    - Kura (indigo/cyan rocker witch with antlers, fawn ears, tail & guitar)
+        //    - Malakor the FUD Wraith & Voidshade Construct (menacing dark entities)
+        //    - Expressions: happy, determined, smug, shocked, fud
+        // ====================================================================
+        function createCharacterSvg(charKey, expr = 'happy') {
+            const ns = 'http://www.w3.org/2000/svg';
+            const svg = document.createElementNS(ns, 'svg');
+            svg.setAttribute('viewBox', '0 0 160 280');
+            svg.setAttribute('width', '160');
+            svg.setAttribute('height', '280');
+            svg.setAttribute('role', 'img');
+            svg.setAttribute('aria-label', `${charKey} (${expr})`);
+
+            function el(tag, attrs = {}, parent = svg) {
+                const node = document.createElementNS(ns, tag);
+                for (const [k, v] of Object.entries(attrs)) {
+                    node.setAttribute(k, String(v));
+                }
+                parent.appendChild(node);
+                return node;
+            }
+
+            const isFud = expr === 'fud';
+            const isShocked = expr === 'shocked';
+            const isSmug = expr === 'smug';
+            const isDetermined = expr === 'determined';
+
+            // Menacing Dark / Shadow / Abyssal Entities
+            if (charKey === 'malakor' || charKey === 'voidshade') {
+                const isVoidshade = charKey === 'voidshade';
+                const shadowBase = isFud ? '#1e293b' : (isVoidshade ? '#090616' : '#12040d');
+                const shadowMid = isFud ? '#334155' : (isVoidshade ? '#2e1065' : '#4c0519');
+                const accent = isFud ? '#94a3b8' : (isVoidshade ? '#c084fc' : '#f43f5e');
+                const glowEye = isFud ? '#cbd5e1' : (isVoidshade ? '#38bdf8' : '#fb7185');
+
+                el('ellipse', { cx: 80, cy: 264, rx: 46, ry: 7, fill: 'rgba(2, 6, 23, 0.82)' });
+
+                const body = el('g', { class: 'anim-breathe-alt' });
+
+                el('path', {
+                    d: 'M34 78 C12 106, 10 162, 28 202 C22 166, 28 124, 42 98 Z',
+                    fill: '#05020c', stroke: accent, 'stroke-width': 1.2, opacity: 0.9
+                }, body);
+                el('path', {
+                    d: 'M126 78 C148 106, 150 162, 132 202 C138 166, 132 124, 118 98 Z',
+                    fill: '#05020c', stroke: accent, 'stroke-width': 1.2, opacity: 0.9
+                }, body);
+
+                if (isVoidshade) {
+                    el('polygon', {
+                        points: '42,46 80,22 118,46 126,154 110,246 80,224 50,246 34,154',
+                        fill: shadowBase, stroke: '#040208', 'stroke-width': 3
+                    }, body);
+                    el('polygon', {
+                        points: '52,58 80,38 108,58 114,148 80,174 46,148',
+                        fill: shadowMid, stroke: accent, 'stroke-width': 1.6
+                    }, body);
+                } else {
+                    el('path', {
+                        d: 'M42 54 L54 24 L68 44 L80 18 L92 44 L106 24 L118 54 L128 152 L116 248 L96 226 L80 252 L64 226 L44 248 L32 152 Z',
+                        fill: shadowBase, stroke: '#040208', 'stroke-width': 2.8, 'stroke-linejoin': 'round'
+                    }, body);
+                    el('path', {
+                        d: 'M52 62 L108 62 L114 196 L94 182 L80 202 L66 182 L46 196 Z',
+                        fill: shadowMid, stroke: accent, 'stroke-width': 1.3, opacity: 0.86
+                    }, body);
+                }
+
+                el('path', {
+                    d: 'M54 44 C36 20, 24 22, 20 36 C32 36, 42 42, 50 52 Z',
+                    fill: accent, stroke: '#05020c', 'stroke-width': 2
+                }, body);
+                el('path', {
+                    d: 'M106 44 C124 20, 136 22, 140 36 C128 36, 118 42, 110 52 Z',
+                    fill: accent, stroke: '#05020c', 'stroke-width': 2
+                }, body);
+
+                if (isFud) {
+                    el('line', { x1: 56, y1: 82, x2: 72, y2: 86, stroke: glowEye, 'stroke-width': 2.5, 'stroke-linecap': 'round' }, body);
+                    el('line', { x1: 104, y1: 82, x2: 88, y2: 86, stroke: glowEye, 'stroke-width': 2.5, 'stroke-linecap': 'round' }, body);
+                } else {
+                    el('polygon', { points: '54,76 73,82 58,88', fill: '#05020c', stroke: glowEye, 'stroke-width': 1.7 }, body);
+                    el('polygon', { points: '106,76 87,82 102,88', fill: '#05020c', stroke: glowEye, 'stroke-width': 1.7 }, body);
+                    el('circle', { cx: 63, cy: 82, r: 2.2, fill: '#ffffff' }, body);
+                    el('circle', { cx: 97, cy: 82, r: 2.2, fill: '#ffffff' }, body);
+                }
+
+                el('path', {
+                    d: 'M58 102 L66 96 L74 104 L80 96 L86 104 L94 96 L102 102',
+                    fill: 'none', stroke: glowEye, 'stroke-width': 2.3, 'stroke-linecap': 'round'
+                }, body);
+
+                const core = el('g', { class: 'anim-float' }, body);
+                el('polygon', {
+                    points: '80,124 96,144 80,164 64,144',
+                    fill: '#070312', stroke: accent, 'stroke-width': 2.4
+                }, core);
+                el('polygon', {
+                    points: '80,132 88,144 80,156 72,144',
+                    fill: glowEye
+                }, core);
+
+                return svg;
+            }
+
+            // Aria (purple/pink idol witch) & Kura (indigo/cyan rocker witch)
+            const isAria = charKey === 'aria';
+            const outline = '#1e0b24';
+            const skin = isFud ? '#d8d0de' : (isAria ? '#fff0e8' : '#fff0ed');
+            const skinShade = isFud ? '#94a3b8' : (isAria ? '#f2c2b0' : '#ebc0b8');
+            const cheek = isFud ? '#94a3b8' : (isAria ? '#ff7eb6' : '#67e8f9');
+            const hairMain = isFud ? '#475569' : (isAria ? '#9333ea' : '#1e1b4b');
+            const hairMid = isFud ? '#64748b' : (isAria ? '#c084fc' : '#3730a3');
+            const hairHi = isFud ? '#94a3b8' : (isAria ? '#f9a8d4' : '#7dd3fc');
+            const outfitMain = isFud ? '#334155' : (isAria ? '#7e22ce' : '#1d4ed8');
+            const outfitAccent = isFud ? '#94a3b8' : (isAria ? '#f472b6' : '#38bdf8');
+            const irisCol = isFud ? '#64748b' : (isAria ? '#db2777' : '#0284c7');
+            const irisLight = isFud ? '#cbd5e1' : (isAria ? '#fbcfe8' : '#bae6fd');
+
+            function drawMiniSparkle(cx, cy, r, fillCol, delay = '0s') {
+                const s = el('g', { class: 'anim-sparkle', style: `animation-delay:${delay}` }, hero);
+                el('path', {
+                    d: `M${cx} ${cy - r} L${cx + r * 0.32} ${cy - r * 0.32} L${cx + r} ${cy} L${cx + r * 0.32} ${cy + r * 0.32} L${cx} ${cy + r} L${cx - r * 0.32} ${cy + r * 0.32} L${cx - r} ${cy} L${cx - r * 0.32} ${cy - r * 0.32} Z`,
+                    fill: fillCol, opacity: 0.92
+                }, s);
+            }
+
+            el('ellipse', { cx: 80, cy: 266, rx: 36, ry: 6, fill: 'rgba(10, 4, 24, 0.62)' });
+
+            const hero = el('g', { class: isAria ? 'anim-breathe' : 'anim-breathe-alt' });
+
+            // Subtle idol/rocker aura sparkles when not in FUD mode
+            if (!isFud) {
+                drawMiniSparkle(24, 96, 6.2, outfitAccent, '0s');
+                drawMiniSparkle(136, 86, 5.5, isAria ? '#fde047' : '#c084fc', '-0.7s');
+                drawMiniSparkle(116, 206, 5, hairHi, '-1.2s');
+            }
+
+            // Back hair & bouncy twin-tail / hair accents + swaying tail
+            el('path', {
+                d: 'M48 56 C32 94, 34 144, 47 170 L113 170 C126 144, 128 94, 112 56 Z',
+                fill: hairMain, stroke: outline, 'stroke-width': 2.35
+            }, hero);
+            // Tapered side hair strands ending beside the cheeks/neck
+            el('path', {
+                class: 'anim-tail',
+                d: 'M51 64 C39 80, 41 106, 52 122 C54 104, 54 84, 56 70 Z',
+                fill: hairMid, stroke: outline, 'stroke-width': 1.85, opacity: 0.92
+            }, hero);
+            el('path', {
+                class: 'anim-tail',
+                d: 'M109 64 C121 80, 119 106, 108 122 C106 104, 106 84, 104 70 Z',
+                fill: hairMid, stroke: outline, 'stroke-width': 1.85, opacity: 0.92
+            }, hero);
+            // Swaying tail
+            el('path', {
+                class: 'anim-tail',
+                d: 'M102 184 C132 178, 146 198, 136 222 C124 232, 108 220, 100 200 Z',
+                fill: outfitAccent, stroke: outline, 'stroke-width': 2.2
+            }, hero);
+            // Neck & clean rounded anime head without low chin-line or beard shading
+            el('rect', { x: 74.5, y: 93, width: 11, height: 15, rx: 4, fill: skin, stroke: outline, 'stroke-width': 2.1 }, hero);
+            el('path', {
+                d: 'M54.5 56 C54.5 41, 105.5 41, 105.5 56 C105.5 80, 95 96.5, 80 98.5 C65 96.5, 54.5 80, 54.5 56 Z',
+                fill: skin
+            }, hero);
+            el('path', {
+                d: 'M54.5 56 C54.5 41, 105.5 41, 105.5 56 C105.5 68, 101 79, 95 86.5',
+                fill: 'none', stroke: outline, 'stroke-width': 2.15, 'stroke-linecap': 'round'
+            }, hero);
+            el('path', {
+                d: 'M54.5 56 C54.5 68, 59 79, 65 86.5',
+                fill: 'none', stroke: outline, 'stroke-width': 2.15, 'stroke-linecap': 'round'
+            }, hero);
+            el('polygon', {
+                points: '53,67 41,62 53,73',
+                fill: isFud ? '#94a3b8' : '#fbcfe8', opacity: 0.85
+            }, hero);
+            el('polygon', {
+                points: '105,67 125,58 105,76',
+                fill: isFud ? '#64748b' : '#b45309', stroke: outline, 'stroke-width': 2
+            }, hero);
+            el('polygon', {
+                points: '107,67 119,62 107,73',
+                fill: isFud ? '#94a3b8' : '#fbcfe8', opacity: 0.85
+            }, hero);
+
+            // Legs & boots (balanced ~4.7-head proportion)
+            el('rect', { x: 60, y: 184, width: 12, height: 50, rx: 4.5, fill: skin, stroke: outline, 'stroke-width': 2.2 }, hero);
+            el('rect', { x: 88, y: 184, width: 12, height: 50, rx: 4.5, fill: skin, stroke: outline, 'stroke-width': 2.2 }, hero);
+            el('path', { d: 'M59 218 L73 218 L74 262 L58 262 Z', fill: outfitMain, stroke: outline, 'stroke-width': 2.3 }, hero);
+            el('path', { d: 'M87 218 L101 218 L102 262 L86 262 Z', fill: outfitMain, stroke: outline, 'stroke-width': 2.3 }, hero);
+            el('rect', { x: 58, y: 217, width: 16, height: 5.5, rx: 2, fill: '#fff7ed', stroke: outline, 'stroke-width': 1.5 }, hero);
+            el('rect', { x: 86, y: 217, width: 16, height: 5.5, rx: 2, fill: '#fff7ed', stroke: outline, 'stroke-width': 1.5 }, hero);
+
+            // Witch bodice, ribbon bow & frilly skirt
+            el('path', {
+                d: 'M56 108 L104 108 L99 150 L61 150 Z',
+                fill: outfitMain, stroke: outline, 'stroke-width': 2.3
+            }, hero);
+            el('polygon', {
+                points: '70,108 90,108 88,142 72,142',
+                fill: isFud ? '#94a3b8' : '#fff7ed', stroke: outline, 'stroke-width': 1.6
+            }, hero);
+            // Cute ribbon bow at collar/waist
+            const bow = el('g', { class: 'anim-bow' }, hero);
+            el('polygon', { points: '80,113 68,107 70,119', fill: outfitAccent, stroke: outline, 'stroke-width': 1.6 }, bow);
+            el('polygon', { points: '80,113 92,107 90,119', fill: outfitAccent, stroke: outline, 'stroke-width': 1.6 }, bow);
+            el('circle', { cx: 80, cy: 113, r: 3.2, fill: isFud ? '#cbd5e1' : '#fde047', stroke: outline, 'stroke-width': 1.5 }, bow);
+
+            el('path', {
+                d: 'M54 150 L106 150 L118 190 C92 200, 68 200, 42 190 Z',
+                fill: outfitMain, stroke: outline, 'stroke-width': 2.3
+            }, hero);
+            el('path', {
+                d: 'M45 186 Q63 195 80 186 Q97 195 115 186',
+                fill: 'none', stroke: outfitAccent, 'stroke-width': 3.2, 'stroke-linecap': 'round'
+            }, hero);
+
+            // Arms
+            el('path', {
+                d: 'M55 114 Q36 134 40 156',
+                fill: 'none', stroke: outline, 'stroke-width': 9.5, 'stroke-linecap': 'round'
+            }, hero);
+            el('path', {
+                d: 'M55 114 Q36 134 40 156',
+                fill: 'none', stroke: skin, 'stroke-width': 6, 'stroke-linecap': 'round'
+            }, hero);
+            el('path', {
+                d: 'M105 114 Q124 132 120 152',
+                fill: 'none', stroke: outline, 'stroke-width': 9.5, 'stroke-linecap': 'round'
+            }, hero);
+            el('path', {
+                d: 'M105 114 Q124 132 120 152',
+                fill: 'none', stroke: skin, 'stroke-width': 6, 'stroke-linecap': 'round'
+            }, hero);
+
+            // Neck & softer rounded anime head
+            el('rect', { x: 74.5, y: 93, width: 11, height: 15, rx: 4, fill: skin, stroke: outline, 'stroke-width': 2.1 }, hero);
+            el('path', {
+                d: 'M53.5 56 C53.5 41, 106.5 41, 106.5 56 C106.5 81, 95.5 97, 80 99 C64.5 97, 53.5 81, 53.5 56 Z',
+                fill: skin, stroke: outline, 'stroke-width': 2.3
+            }, hero);
+
+            // Reindeer antlers
+            el('path', {
+                d: 'M61 44 L50 20 M50 28 L39 23 M54 36 L44 40',
+                fill: 'none', stroke: outline, 'stroke-width': 5.5, 'stroke-linecap': 'round'
+            }, hero);
+            el('path', {
+                d: 'M61 44 L50 20 M50 28 L39 23 M54 36 L44 40',
+                fill: 'none', stroke: isFud ? '#94a3b8' : '#b45309', 'stroke-width': 3, 'stroke-linecap': 'round'
+            }, hero);
+            el('path', {
+                d: 'M99 44 L110 20 M110 28 L121 23 M106 36 L116 40',
+                fill: 'none', stroke: outline, 'stroke-width': 5.5, 'stroke-linecap': 'round'
+            }, hero);
+            el('path', {
+                d: 'M99 44 L110 20 M110 28 L121 23 M106 36 L116 40',
+                fill: 'none', stroke: isFud ? '#94a3b8' : '#b45309', 'stroke-width': 3, 'stroke-linecap': 'round'
+            }, hero);
+
+            // Witch hat cone, brim & hat bow
+            el('polygon', {
+                points: '54,46 78,8 106,46',
+                fill: hairMain, stroke: outline, 'stroke-width': 2.4, 'stroke-linejoin': 'round'
+            }, hero);
+            el('ellipse', {
+                cx: 80, cy: 46, rx: 36, ry: 8.5,
+                fill: outfitMain, stroke: outline, 'stroke-width': 2.4
+            }, hero);
+            el('path', {
+                d: 'M50 45 Q80 52 110 45',
+                fill: 'none', stroke: outfitAccent, 'stroke-width': 3.5, 'stroke-linecap': 'round'
+            }, hero);
+            el('circle', {
+                cx: 96, cy: 45, r: 4.4,
+                fill: isFud ? '#cbd5e1' : '#fde047', stroke: outline, 'stroke-width': 1.6
+            }, hero);
+
+            // Soft layered bangs & hair highlight
+            el('path', {
+                d: 'M54 56 C66 46, 94 46, 106 56 L100 68 L91 59 L83 69 L80 58 L73 69 L64 59 L58 68 Z',
+                fill: hairMain, stroke: outline, 'stroke-width': 2.2, 'stroke-linejoin': 'round'
+            }, hero);
+            el('path', {
+                d: 'M60 53 Q80 48 100 53',
+                fill: 'none', stroke: hairHi, 'stroke-width': 2.5, 'stroke-linecap': 'round', opacity: 0.92
+            }, hero);
+
+            // Larger sparkly eyes, star/heart shine & expressive brows
+            const blinkGroup = el('g', { class: isFud ? '' : 'anim-blink' }, hero);
+            function drawEye(cx, cy, flip = false) {
+                if (isFud) {
+                    el('line', { x1: cx - 6.5, y1: cy - 4.5, x2: cx + 6.5, y2: cy - 2, stroke: outline, 'stroke-width': 2.2, 'stroke-linecap': 'round' }, blinkGroup);
+                    el('ellipse', { cx, cy: cy + 1, rx: 5.5, ry: 4.4, fill: '#ffffff', stroke: outline, 'stroke-width': 1.8 }, blinkGroup);
+                    el('circle', { cx, cy: cy + 1.5, r: 2.3, fill: irisCol }, blinkGroup);
+                    return;
+                }
+                const ry = isShocked ? 7.6 : 6.5;
+                const rx = 6.7;
+                el('ellipse', { cx, cy, rx, ry, fill: '#ffffff', stroke: outline, 'stroke-width': 1.9 }, blinkGroup);
+                el('ellipse', { cx: cx + (flip ? -0.4 : 0.4), cy: cy + 0.7, rx: 4.4, ry: ry - 1.3, fill: irisCol }, blinkGroup);
+                el('ellipse', { cx: cx + (flip ? -0.4 : 0.4), cy: cy + 1.7, rx: 3.1, ry: Math.max(1.8, ry - 3.1), fill: irisLight, opacity: 0.65 }, blinkGroup);
+                el('circle', { cx: cx + (flip ? -0.4 : 0.4), cy: cy + 0.8, r: 1.95, fill: '#140718' }, blinkGroup);
+                // Multi-point star highlight & gentle eye-shine
+                el('path', {
+                    d: `M${cx - 2.1} ${cy - 4.1} L${cx - 1.5} ${cy - 2.6} L${cx} ${cy - 2.1} L${cx - 1.5} ${cy - 1.6} L${cx - 2.1} ${cy} L${cx - 2.7} ${cy - 1.6} L${cx - 4.2} ${cy - 2.1} L${cx - 2.7} ${cy - 2.6} Z`,
+                    fill: '#ffffff'
+                }, blinkGroup);
+                el('circle', { cx: cx + 2.2, cy: cy + 2.4, r: 1.3, fill: '#ffffff', opacity: 0.92 }, blinkGroup);
+
+                const browLift = isDetermined ? 9.6 : (isShocked ? 9.2 : 7.8);
+                const browTilt = isDetermined ? (flip ? -1.4 : 1.4) : 0;
+                el('path', {
+                    d: `M${cx - 6.8} ${cy - 3.6 + browTilt} Q${cx} ${cy - browLift} ${cx + 6.8} ${cy - 3.6 - browTilt}`,
+                    fill: 'none', stroke: outline, 'stroke-width': 2.4, 'stroke-linecap': 'round'
+                }, blinkGroup);
+            }
+
+            drawEye(68, 72.5, false);
+            drawEye(92, 72.5, true);
+
+            // High rosy cheek blushes placed cleanly under the eyes
+            el('ellipse', { cx: 61.5, cy: 78.5, rx: 5.2, ry: 2.3, fill: cheek, opacity: isFud ? 0.25 : 0.65 }, hero);
+            el('ellipse', { cx: 98.5, cy: 78.5, rx: 5.2, ry: 2.3, fill: cheek, opacity: isFud ? 0.25 : 0.65 }, hero);
+
+            // Expressive mouths across happy, determined, smug, shocked & fud
+            if (isFud) {
+                el('path', {
+                    d: 'M72 88.5 Q76 85.5 80 88.5 Q84 91.5 88 88.5',
+                    fill: 'none', stroke: outline, 'stroke-width': 2.2, 'stroke-linecap': 'round'
+                }, hero);
+            } else if (isShocked) {
+                el('ellipse', { cx: 80, cy: 88.5, rx: 4.1, ry: 5.2, fill: '#be123c', stroke: outline, 'stroke-width': 1.8 }, hero);
+                el('ellipse', { cx: 80, cy: 90.8, rx: 2.4, ry: 2.0, fill: '#fda4af' }, hero);
+            } else if (isSmug) {
+                el('path', {
+                    d: 'M74 88 Q81 92.5 87.5 86',
+                    fill: 'none', stroke: outline, 'stroke-width': 2.2, 'stroke-linecap': 'round'
+                }, hero);
+            } else if (isDetermined) {
+                el('path', {
+                    d: 'M74.5 87.5 Q80 91.5 85.5 87.5',
+                    fill: 'none', stroke: outline, 'stroke-width': 2.2, 'stroke-linecap': 'round'
+                }, hero);
+            } else {
+                // Cute open-smile cat/idol mouth
+                el('path', {
+                    d: 'M74.5 86.5 Q80 93.5 85.5 86.5 Z',
+                    fill: '#fb7185', stroke: outline, 'stroke-width': 1.9, 'stroke-linejoin': 'round'
+                }, hero);
+            }
+
+            // Signature props (Crystal Mic for Aria; Black Electric Guitar for Kura)
+            const prop = el('g', { class: 'anim-float' }, hero);
+            if (isAria) {
+                el('circle', { cx: 124, cy: 126, r: 13, fill: isFud ? '#94a3b8' : '#e879f9', opacity: 0.28 }, prop);
+                el('rect', { x: 121.5, y: 132, width: 5.5, height: 16, rx: 2, fill: '#475569', stroke: outline, 'stroke-width': 1.8 }, prop);
+                el('circle', {
+                    cx: 124.2, cy: 126, r: 8.2,
+                    fill: isFud ? '#94a3b8' : '#e879f9', stroke: outline, 'stroke-width': 2.1
+                }, prop);
+                el('circle', { cx: 121.5, cy: 123.5, r: 2.4, fill: '#ffffff' }, prop);
+            } else {
+                el('path', {
+                    d: 'M24 150 C14 147, 12 161, 22 167 C13 173, 18 186, 29 181 C39 176, 44 167, 43 159 C42 152, 32 148, 24 150 Z',
+                    fill: isFud ? '#475569' : '#0f172a', stroke: outline, 'stroke-width': 2.2
+                }, prop);
+                el('rect', { x: 38, y: 155, width: 42, height: 4.5, rx: 1.5, fill: '#f59e0b', stroke: outline, 'stroke-width': 1.6, transform: 'rotate(-14 38 155)' }, prop);
+                el('circle', { cx: 29, cy: 166, r: 3.5, fill: isFud ? '#94a3b8' : '#38bdf8' }, prop);
+            }
+
+            return svg;
+        }
+
+        function mountSvgSprite(container, charKey, expr) {
+            if (!container) return;
+            container.innerHTML = '';
+            container.appendChild(createCharacterSvg(charKey, expr));
+        }
+
+        // ====================================================================
+        // 4. COMPLETE 5-CHAPTER VISUAL NOVEL SCRIPT WITH NEGATIVE FUD CHOICES
+        // ====================================================================
+        const PAGES = [
+            {
+                pageNum: 1,
+                zoneLabel: 'CHAPTER 1 / 5 • WHISPERING WOODS',
+                title: 'Overture of the 19M Cap',
+                sceneClass: 'scene-woods',
+                particleMode: 'purple',
+                sceneTrack: 'synth',
+                steps: [
+                    {
+                        speaker: 'ARIA',
+                        badge: 'badge-aria',
+                        active: 'aria',
+                        demon: null,
+                        ariaExpr: 'happy',
+                        kuraExpr: 'determined',
+                        exprText: 'HAPPY • CRYSTAL MIC HUMMING',
+                        text: 'Welcome to Whispering Woods; our $PBTC tour begins under glowing violet runes; every note celebrates the unyielding 19M Cap!'
+                    },
+                    {
+                        speaker: 'MALAKOR, FUD WRAITH',
+                        badge: 'badge-demon',
+                        active: 'demon',
+                        demon: 'malakor',
+                        demonExpr: 'smug',
+                        ariaExpr: 'shocked',
+                        kuraExpr: 'determined',
+                        exprText: 'MENACING • FUD WRAITH',
+                        fxShake: true,
+                        text: 'Hear that whisper in the dark; "What if the market dips? What if nobody holds?" I am Malakor, Wraith of FUD; and I feed on doubt!'
+                    },
+                    {
+                        speaker: 'ARIA',
+                        badge: 'badge-aria',
+                        active: 'aria',
+                        demon: 'malakor',
+                        demonExpr: 'smug',
+                        ariaExpr: 'determined',
+                        kuraExpr: 'determined',
+                        exprText: 'CHOICE • CONVICTION OR FUD DOUBT?',
+                        text: 'Malakor’s shadow tendrils coil around the stage; how will Aria and Kura respond?',
+                        choices: [
+                            {
+                                label: 'Aria: "19M Cap is absolute; sing with full $PBTC conviction!"',
+                                tag: '+16 CONVICTION • -25 ENEMY HP',
+                                conviction: 16,
+                                harmony: 8,
+                                enemyHpDelta: -25,
+                                isFud: false,
+                                ariaExpr: 'happy',
+                                kuraExpr: 'smug',
+                                demonExpr: 'shocked',
+                                replySpeaker: 'ARIA',
+                                replyBadge: 'badge-aria',
+                                replyText: 'Aria’s crystal microphone flashes violet-gold; a resonant wave scorches Malakor’s shadow cloak back!'
+                            },
+                            {
+                                label: 'Kura: "Maybe the FUD is right... what if momentum fades?" (FUD Option)',
+                                tag: '-18 CONVICTION • +15 ENEMY HP',
+                                conviction: -18,
+                                harmony: -10,
+                                enemyHpDelta: 15,
+                                isFud: true,
+                                ariaExpr: 'fud',
+                                kuraExpr: 'fud',
+                                demonExpr: 'smug',
+                                replySpeaker: 'FUD DOUBT',
+                                replyBadge: 'badge-fud',
+                                replyText: 'Doubt clouds the woods; *DUD FIZZLE!* Conviction drops sharply while Malakor feeds on the FUD and regains shield!'
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                pageNum: 2,
+                zoneLabel: 'CHAPTER 2 / 5 • CANDY MEADOWS',
+                title: 'Sugar Traps & Crimson Temptation',
+                sceneClass: 'scene-meadow',
+                particleMode: 'candy',
+                sceneTrack: 'candy',
+                steps: [
+                    {
+                        speaker: 'KURA',
+                        badge: 'badge-kura',
+                        active: 'kura',
+                        demon: 'malakor',
+                        demonExpr: 'smug',
+                        ariaExpr: 'determined',
+                        kuraExpr: 'smug',
+                        exprText: 'SMUG • GUITAR AXE READY',
+                        text: 'Candy Meadows looks sweet, but Malakor is pumping FUD mist into the sugar air; time to shred a clean chord!'
+                    },
+                    {
+                        speaker: 'KURA',
+                        badge: 'badge-kura',
+                        active: 'kura',
+                        demon: 'malakor',
+                        demonExpr: 'smug',
+                        ariaExpr: 'determined',
+                        kuraExpr: 'determined',
+                        exprText: 'GOLD-ZONE QTE • HARMONIC STRIKE',
+                        text: 'Hit the gold zone right on beat to blast away the FUD mist; or risk a dud fizzle!',
+                        qte: {
+                            prompt: '⚡ STRIKE INSIDE THE GOLD ZONE TO DISPEL FUD MIST! ⚡',
+                            buttonText: '🎸 UNLEASH DUO CHORD!',
+                            successText: 'PURE HARMONY HIT; a dazzling chord shatters the FUD mist, deals heavy damage, and boosts Conviction and Harmony!',
+                            failText: 'DUD FIZZLE; the note sputters off-beat, letting FUD shadows heal the enemy while sapping Conviction and Harmony!'
+                        }
+                    }
+                ]
+            },
+            {
+                pageNum: 3,
+                zoneLabel: 'CHAPTER 3 / 5 • WATERFALL RUINS',
+                title: 'Voidshade of the Abyss',
+                sceneClass: 'scene-waterfall',
+                particleMode: 'purple',
+                sceneTrack: 'starlight',
+                steps: [
+                    {
+                        speaker: 'VOIDSHADE CONSTRUCT',
+                        badge: 'badge-demon',
+                        active: 'demon',
+                        demon: 'voidshade',
+                        demonExpr: 'smug',
+                        ariaExpr: 'determined',
+                        kuraExpr: 'determined',
+                        exprText: 'ABYSSAL • WATERFALL RUINS',
+                        fxShake: true,
+                        text: 'The Waterfall Ruins echo with ancient warnings; even a tiny crack in Duo Harmony lets abyssal FUD flood in!'
+                    },
+                    {
+                        speaker: 'KURA',
+                        badge: 'badge-kura',
+                        active: 'kura',
+                        demon: 'voidshade',
+                        demonExpr: 'smug',
+                        ariaExpr: 'determined',
+                        kuraExpr: 'determined',
+                        exprText: 'CHOICE • DUO TRUST OR PANIC',
+                        text: 'Voidshade’s monolith core hums above the falls; choose how the duo stands together:',
+                        choices: [
+                            {
+                                label: 'Kura: "Back-to-back on the falls; our harmony never breaks!"',
+                                tag: '+18 HARMONY • -28 ENEMY HP',
+                                conviction: 10,
+                                harmony: 18,
+                                enemyHpDelta: -28,
+                                isFud: false,
+                                ariaExpr: 'happy',
+                                kuraExpr: 'smug',
+                                demonExpr: 'shocked',
+                                replySpeaker: 'KURA',
+                                replyBadge: 'badge-kura',
+                                replyText: 'Crystal mic and electric guitar lock into resonance, cracking Voidshade’s armor with shimmering purple light!'
+                            },
+                            {
+                                label: 'Aria: "What if we’re outnumbered and outmatched here?" (FUD Option)',
+                                tag: '-18 HARMONY • +15 ENEMY HP',
+                                conviction: -12,
+                                harmony: -18,
+                                enemyHpDelta: 15,
+                                isFud: true,
+                                ariaExpr: 'fud',
+                                kuraExpr: 'fud',
+                                demonExpr: 'smug',
+                                replySpeaker: 'FUD DOUBT',
+                                replyBadge: 'badge-fud',
+                                replyText: 'Panic ripples across the water; *DUD SPARK!* Duo Harmony drops as Voidshade absorbs the doubt and regains shield!'
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                pageNum: 4,
+                zoneLabel: 'CHAPTER 4 / 5 • 19M CAP CITADEL',
+                title: 'Symphony Against the FUD Court',
+                sceneClass: 'scene-citadel',
+                particleMode: 'crimson',
+                sceneTrack: 'demon',
+                steps: [
+                    {
+                        speaker: 'MALAKOR, FUD WRAITH',
+                        badge: 'badge-demon',
+                        active: 'demon',
+                        demon: 'malakor',
+                        demonExpr: 'smug',
+                        ariaExpr: 'shocked',
+                        kuraExpr: 'determined',
+                        exprText: 'MENACING • CITADEL RAMPARTS',
+                        fxShake: true,
+                        text: 'Welcome to the Citadel of the 19M Cap; our Crimson Chart Barrier will eclipse your purple crystal forever!'
+                    },
+                    {
+                        speaker: 'ARIA',
+                        badge: 'badge-aria',
+                        active: 'aria',
+                        demon: 'malakor',
+                        demonExpr: 'smug',
+                        ariaExpr: 'determined',
+                        kuraExpr: 'determined',
+                        exprText: 'FINAL QTE • CITADEL BREAKTHROUGH',
+                        text: 'Kura, time the gold zone and crack Malakor’s crimson barrier!',
+                        qte: {
+                            prompt: '🔥 HIT THE GOLD ZONE TO SHATTER THE CRIMSON BARRIER! 🔥',
+                            buttonText: '⚡ UNLEASH CITADEL FINALE!',
+                            successText: 'BARRIER SHATTERED; a blazing pillar of purple-and-gold $PBTC energy deals massive damage to the FUD Wraith!',
+                            failText: 'DUD FIZZLE; a mistimed strike fizzles against the shadow ward, letting the enemy regain shield while draining meters!'
+                        }
+                    }
+                ]
+            },
+            {
+                pageNum: 5,
+                zoneLabel: 'CHAPTER 5 / 5 • SOLTOSHI DAWN',
+                title: 'Encore Under Purple Skies',
+                sceneClass: 'scene-woods',
+                particleMode: 'purple',
+                sceneTrack: 'finale',
+                steps: [
+                    {
+                        speaker: 'MALAKOR, FUD WRAITH',
+                        badge: 'badge-demon',
+                        active: 'demon',
+                        demon: 'malakor',
+                        demonExpr: 'fud',
+                        ariaExpr: 'happy',
+                        kuraExpr: 'smug',
+                        exprText: 'UNRAVELING • SHADOWS DISSOLVING',
+                        text: 'Unbelievable... Even against abyssal dread, your 19M Cap melody refused to break; our shadow barrier dissolves into the dawn!'
+                    },
+                    {
+                        speaker: 'ARIA & KURA',
+                        badge: 'badge-aria',
+                        active: 'aria',
+                        demon: null,
+                        ariaExpr: 'happy',
+                        kuraExpr: 'smug',
+                        exprText: 'SOLTOSHI DAWN • TOUR COMPLETE',
+                        text: 'Purple dawn rises over Soltoshi; Aria’s crystal voice and Kura’s guitar axe ring across the realm; the 19M Cap tour shines eternal!'
+                    }
+                ]
+            }
+        ];
+
+        // ====================================================================
+        // 5. VISUAL NOVEL STATE, CONTROLS & RANK S / A / B ENDING ENGINE
+        // ====================================================================
+        function initVisualNovelApp() {
+            const getEl = (id) => document.getElementById(id);
+
+            const elShell = getEl('vn-shell');
+            const elBackdrop = getEl('backdrop');
+            const elFudDudLayer = getEl('fud-dud-layer');
+            const elDialoguePanel = getEl('vn-dialogue-panel');
+            const elFlash = getEl('flash-overlay');
+
+            const elHudPage = getEl('hud-page');
+            const elHudChapter = getEl('hud-chapter');
+            const elHudNowPlaying = getEl('hud-now-playing');
+            const elValConv = getEl('val-conviction');
+            const elFillConv = getEl('fill-conviction');
+            const elValHarm = getEl('val-harmony');
+            const elFillHarm = getEl('fill-harmony');
+
+            const elEnemyHpHud = getEl('enemy-hp-hud');
+            const elEnemyHpName = getEl('enemy-hp-name');
+            const elEnemyHpVal = getEl('enemy-hp-val');
+            const elEnemyHpFill = getEl('enemy-hp-fill');
+
+            const elActorAria = getEl('actor-aria');
+            const elActorKura = getEl('actor-kura');
+            const elActorDemon = getEl('actor-demon');
+
+            const elSpeakerBadge = getEl('speaker-badge');
+            const elSpeakerName = getEl('speaker-name');
+            const elExprLabel = getEl('expression-label');
+            const elDialogueText = getEl('dialogue-text');
+            const elChoices = getEl('choices-container');
+            const elQteBox = getEl('qte-container');
+            const elQtePrompt = getEl('qte-prompt');
+            const elQteCursor = getEl('qte-cursor');
+            const elQteBtn = getEl('qte-strike-btn');
+            const elNextBtn = getEl('next-btn');
+            const elHint = getEl('footer-hint');
+
+            mountSvgSprite(getEl('preview-aria'), 'aria', 'happy');
+            mountSvgSprite(getEl('preview-kura'), 'kura', 'smug');
+            mountSvgSprite(getEl('preview-demon'), 'malakor', 'smug');
+
+            const ENEMY_MAX_HP = 100;
+
+            const state = {
+                pageIdx: 0,
+                stepIdx: 0,
+                conviction: 50,
+                harmony: 50,
+                enemyHp: ENEMY_MAX_HP,
+                fudHits: 0,
+                currentAriaExpr: 'happy',
+                currentKuraExpr: 'determined',
+                currentDemonType: null,
+                currentDemonExpr: 'smug',
+                typing: false,
+                fullText: '',
+                charPos: 0,
+                typeTimer: null,
+                autoMode: false,
+                autoTimer: null,
+                qteActive: false,
+                qteResolved: false,
+                choiceResolved: false,
+                qtePos: 0,
+                qteDir: 1,
+                qteRaf: null,
+                qteData: null,
+                history: []
+            };
+
+            function getEnemyDisplayName(demonType) {
+                if (demonType === 'voidshade') return 'VOIDSHADE CONSTRUCT';
+                if (demonType === 'malakor') return 'MALAKOR (FUD WRAITH)';
+                return 'ENEMY ENTITY';
+            }
+
+            function syncEnemyHealthBar(healedByFud = false) {
+                if (!elEnemyHpHud) return;
+                const activeEnemy = state.currentDemonType || (state.enemyHp < ENEMY_MAX_HP ? 'malakor' : null);
+                elEnemyHpHud.classList.toggle('enemy-hp-visible', Boolean(activeEnemy));
+                elEnemyHpHud.classList.toggle('enemy-hp-fud-heal', Boolean(healedByFud));
+
+                const clampedHp = Math.max(0, Math.min(ENEMY_MAX_HP, state.enemyHp));
+                state.enemyHp = clampedHp;
+                const pct = Math.round((clampedHp / ENEMY_MAX_HP) * 100);
+
+                if (elEnemyHpName && activeEnemy) {
+                    elEnemyHpName.textContent = getEnemyDisplayName(activeEnemy);
+                }
+                if (elEnemyHpVal) {
+                    elEnemyHpVal.textContent = `${clampedHp} / ${ENEMY_MAX_HP}`;
+                }
+                if (elEnemyHpFill) {
+                    elEnemyHpFill.style.width = `${pct}%`;
+                }
+            }
+
+            function applyEnemyHpChange(delta) {
+                if (!delta) {
+                    syncEnemyHealthBar(false);
+                    return;
+                }
+                state.enemyHp = Math.max(0, Math.min(ENEMY_MAX_HP, state.enemyHp + delta));
+                syncEnemyHealthBar(delta > 0);
+            }
+
+            function updateNowPlayingHud() {
+                if (!elHudNowPlaying) return;
+                const activeKey = sfx.getActiveTrackKey();
+                const tr = sfx.tracks[activeKey] || sfx.tracks.synth;
+                const modeTag = sfx.trackMode === 'auto' ? 'AUTO' : 'MANUAL';
+                const stateTag = sfx.soundOn ? '' : ' • MUTED';
+                elHudNowPlaying.textContent = `♪ BGM: ${tr.label} (${modeTag})${stateTag}`;
+            }
+
+            function syncSprites() {
+                mountSvgSprite(elActorAria, 'aria', state.currentAriaExpr);
+                mountSvgSprite(elActorKura, 'kura', state.currentKuraExpr);
+                if (state.currentDemonType) {
+                    mountSvgSprite(elActorDemon, state.currentDemonType, state.currentDemonExpr);
+                }
+                if (elActorAria) elActorAria.classList.toggle('fud-sprite-filter', state.currentAriaExpr === 'fud');
+                if (elActorKura) elActorKura.classList.toggle('fud-sprite-filter', state.currentKuraExpr === 'fud');
+                if (elActorDemon) elActorDemon.classList.toggle('fud-sprite-filter', state.currentDemonExpr === 'fud');
+            }
+
+            function setFudDudLayer(active, exprLabelOverride = '') {
+                if (elFudDudLayer) elFudDudLayer.classList.toggle('fud-active', active);
+                if (elDialoguePanel) elDialoguePanel.classList.toggle('fud-panel', active);
+                if (active) {
+                    initParticles('fud');
+                    burstParticles('#f43f5e', 24, true);
+                    if (exprLabelOverride && elExprLabel) elExprLabel.textContent = exprLabelOverride;
+                } else {
+                    const page = PAGES[state.pageIdx];
+                    if (page) initParticles(page.particleMode);
+                }
+            }
+
+            function updateMeters() {
+                state.conviction = Math.max(0, Math.min(100, state.conviction));
+                state.harmony = Math.max(0, Math.min(100, state.harmony));
+                if (elValConv) elValConv.textContent = `${state.conviction}%`;
+                if (elFillConv) elFillConv.style.width = `${state.conviction}%`;
+                if (elValHarm) elValHarm.textContent = `${state.harmony}%`;
+                if (elFillHarm) elFillHarm.style.width = `${state.harmony}%`;
+            }
+
+            function triggerImpact(color = '#ffffff') {
+                if (elFlash) {
+                    elFlash.style.background = color;
+                    elFlash.style.opacity = '0.52';
+                    setTimeout(() => { if (elFlash) elFlash.style.opacity = '0'; }, 90);
+                }
+                if (elShell) {
+                    elShell.classList.remove('shake');
+                    void elShell.offsetWidth;
+                    elShell.classList.add('shake');
+                }
+            }
+
+            function startTypewriter(text, speakerBadge) {
+                clearInterval(state.typeTimer);
+                clearTimeout(state.autoTimer);
+                state.typing = true;
+                state.fullText = text;
+                state.charPos = 0;
+                if (elDialogueText) elDialogueText.textContent = '';
+
+                const voiceType = speakerBadge === 'badge-aria' ? 'aria' : speakerBadge === 'badge-kura' ? 'kura' : 'demon';
+
+                state.typeTimer = setInterval(() => {
+                    state.charPos += 2;
+                    if (elDialogueText) {
+                        elDialogueText.textContent = state.fullText.slice(0, state.charPos);
+                    }
+                    if (state.charPos % 6 === 0) sfx.blip(voiceType);
+
+                    if (state.charPos >= state.fullText.length) {
+                        finishTypewriter();
+                    }
+                }, 22);
+            }
+
+            function finishTypewriter() {
+                clearInterval(state.typeTimer);
+                state.typing = false;
+                if (elDialogueText) elDialogueText.textContent = state.fullText;
+
+                const page = PAGES[state.pageIdx];
+                const step = page && page.steps ? page.steps[state.stepIdx] : null;
+
+                if (step && step.choices && !state.choiceResolved) {
+                    renderChoices(step.choices);
+                } else if (step && step.qte && !state.qteResolved) {
+                    startQte(step.qte);
+                } else {
+                    if (elNextBtn) elNextBtn.style.display = 'inline-flex';
+                    if (state.autoMode) {
+                        state.autoTimer = setTimeout(() => advanceStep(), 1900);
+                    }
+                }
+            }
+
+            function renderChoices(choices) {
+                if (!elChoices) return;
+                if (elNextBtn) elNextBtn.style.display = 'none';
+                if (elHint) elHint.textContent = 'Select a choice above';
+                elChoices.innerHTML = '';
+                elChoices.style.display = 'flex';
+                state.choiceResolved = false;
+
+                choices.forEach((ch) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `choice-btn ${ch.isFud ? 'choice-fud' : ''}`;
+                    btn.innerHTML = `<span>${ch.label}</span><span class="choice-tag">${ch.tag}</span>`;
+                    btn.addEventListener('click', () => {
+                        if (state.choiceResolved) return;
+                        state.choiceResolved = true;
+                        sfx.init();
+                        sfx.sfxChoice(!!ch.isFud);
+
+                        state.conviction += ch.conviction || 0;
+                        state.harmony += ch.harmony || 0;
+                        updateMeters();
+                        applyEnemyHpChange(ch.enemyHpDelta || 0);
+
+                        if (ch.ariaExpr) state.currentAriaExpr = ch.ariaExpr;
+                        if (ch.kuraExpr) state.currentKuraExpr = ch.kuraExpr;
+                        if (ch.demonExpr && state.currentDemonType) state.currentDemonExpr = ch.demonExpr;
+
+                        if (ch.isFud) {
+                            state.fudHits += 1;
+                            setFudDudLayer(true, 'FUD • DOUBT & DUD FIZZLE');
+                            triggerImpact('#f43f5e');
+                        } else {
+                            setFudDudLayer(false);
+                            burstParticles('#fbbf24', 22, false);
+                            triggerImpact('#c084fc');
+                        }
+                        syncSprites();
+
+                        elChoices.style.display = 'none';
+                        if (elSpeakerName) elSpeakerName.textContent = ch.replySpeaker;
+                        if (elSpeakerBadge) elSpeakerBadge.className = `speaker-badge ${ch.replyBadge}`;
+                        if (elHint) elHint.textContent = 'Tap dialogue or [SPACE] / [ENTER] to continue';
+
+                        state.history.push({ speaker: ch.replySpeaker, text: ch.replyText });
+                        startTypewriter(ch.replyText, ch.replyBadge);
+                    });
+                    elChoices.appendChild(btn);
+                });
+            }
+
+            function startQte(qteData) {
+                if (!elQteBox) return;
+                if (elNextBtn) elNextBtn.style.display = 'none';
+                if (elHint) elHint.textContent = 'Tap Strike inside the gold sweet spot!';
+                if (elQtePrompt) elQtePrompt.textContent = qteData.prompt;
+                if (elQteBtn) elQteBtn.textContent = qteData.buttonText;
+                elQteBox.style.display = 'flex';
+
+                state.qteActive = true;
+                state.qteResolved = false;
+                state.qtePos = 0;
+                state.qteDir = 1;
+                state.qteData = qteData;
+
+                let lastQte = performance.now();
+                function tickQte(now) {
+                    if (!state.qteActive) return;
+                    const dt = Math.min(0.05, (now - lastQte) / 1000);
+                    lastQte = now;
+                    state.qtePos += state.qteDir * 115 * dt;
+                    if (state.qtePos >= 97) {
+                        state.qtePos = 97;
+                        state.qteDir = -1;
+                    } else if (state.qtePos <= 0) {
+                        state.qtePos = 0;
+                        state.qteDir = 1;
+                    }
+                    if (elQteCursor) elQteCursor.style.left = `${state.qtePos}%`;
+                    state.qteRaf = requestAnimationFrame(tickQte);
+                }
+                state.qteRaf = requestAnimationFrame(tickQte);
+            }
+
+            function resolveQte() {
+                if (!state.qteActive || state.qteResolved) return;
+                state.qteActive = false;
+                state.qteResolved = true;
+                cancelAnimationFrame(state.qteRaf);
+                if (elQteBox) elQteBox.style.display = 'none';
+
+                const isGoldHit = state.qtePos >= 34 && state.qtePos <= 66;
+                sfx.init();
+                sfx.sfxChordClash(isGoldHit);
+
+                if (isGoldHit) {
+                    setFudDudLayer(false);
+                    state.currentAriaExpr = 'happy';
+                    state.currentKuraExpr = 'smug';
+                    if (state.currentDemonType) state.currentDemonExpr = 'shocked';
+                    triggerImpact('#fef08a');
+                    burstParticles('#fef08a', 32, false);
+                    state.conviction += 18;
+                    state.harmony += 18;
+                    applyEnemyHpChange(-32);
+                } else {
+                    state.fudHits += 1;
+                    state.currentAriaExpr = 'fud';
+                    state.currentKuraExpr = 'fud';
+                    if (state.currentDemonType) state.currentDemonExpr = 'smug';
+                    setFudDudLayer(true, 'DUD BEAT • FUD SHADOW SURGE');
+                    triggerImpact('#f43f5e');
+                    state.conviction -= 10;
+                    state.harmony -= 10;
+                    applyEnemyHpChange(14);
+                }
+
+                syncSprites();
+                updateMeters();
+
+                const outcomeText = isGoldHit ? state.qteData.successText : state.qteData.failText;
+                const badgeClass = isGoldHit ? 'badge-aria' : 'badge-fud';
+                if (elSpeakerBadge) elSpeakerBadge.className = `speaker-badge ${badgeClass}`;
+                if (elSpeakerName) elSpeakerName.textContent = isGoldHit ? 'HARMONIC CLASH' : 'DUD FIZZLE';
+
+                state.history.push({ speaker: isGoldHit ? 'HARMONIC CLASH' : 'DUD FIZZLE', text: outcomeText });
+                if (elHint) elHint.textContent = 'Tap dialogue or [SPACE] / [ENTER] to continue';
+
+                startTypewriter(outcomeText, badgeClass);
+            }
+
+            if (elQteBtn) elQteBtn.addEventListener('click', resolveQte);
+
+            function renderCurrentStep() {
+                const page = PAGES[state.pageIdx];
+                if (!page) {
+                    showEnding();
+                    return;
+                }
+                const step = page.steps[state.stepIdx];
+                if (!step) {
+                    showEnding();
+                    return;
+                }
+
+                state.choiceResolved = false;
+                state.qteResolved = false;
+                setFudDudLayer(false);
+
+                if (elHudPage) elHudPage.textContent = page.zoneLabel;
+                if (elHudChapter) elHudChapter.textContent = page.title;
+                if (elBackdrop && elBackdrop.className !== page.sceneClass) {
+                    elBackdrop.className = page.sceneClass;
+                    initParticles(page.particleMode);
+                }
+                sfx.sceneTrack = page.sceneTrack;
+                updateNowPlayingHud();
+
+                state.currentAriaExpr = step.ariaExpr || 'happy';
+                state.currentKuraExpr = step.kuraExpr || 'determined';
+                state.currentDemonType = step.demon || null;
+                state.currentDemonExpr = step.demonExpr || 'smug';
+                syncSprites();
+                syncEnemyHealthBar(false);
+
+                if (elActorAria) {
+                    elActorAria.className = `char-actor ${step.active === 'aria' ? 'active-speaker' : 'inactive-speaker'} ${state.currentAriaExpr === 'fud' ? 'fud-sprite-filter' : ''}`;
+                }
+                if (elActorKura) {
+                    elActorKura.className = `char-actor ${step.active === 'kura' ? 'active-speaker' : 'inactive-speaker'} ${state.currentKuraExpr === 'fud' ? 'fud-sprite-filter' : ''}`;
+                }
+                if (elActorDemon) {
+                    if (step.demon) {
+                        elActorDemon.className = `char-actor demon-actor ${step.active === 'demon' ? 'active-speaker' : 'inactive-speaker'} ${state.currentDemonExpr === 'fud' ? 'fud-sprite-filter' : ''}`;
+                    } else {
+                        elActorDemon.className = 'char-actor demon-actor hidden-actor';
+                    }
+                }
+
+                if (step.fxShake) {
+                    triggerImpact('#f43f5e');
+                }
+
+                if (elSpeakerName) elSpeakerName.textContent = step.speaker;
+                if (elSpeakerBadge) elSpeakerBadge.className = `speaker-badge ${step.badge}`;
+                if (elExprLabel) elExprLabel.textContent = step.exprText;
+
+                if (elChoices) elChoices.style.display = 'none';
+                if (elQteBox) elQteBox.style.display = 'none';
+                if (elNextBtn) elNextBtn.style.display = 'inline-flex';
+                if (elHint) elHint.textContent = 'Tap dialogue or [SPACE] / [ENTER] to continue';
+
+                state.history.push({ speaker: step.speaker, text: step.text });
+                startTypewriter(step.text, step.badge);
+            }
+
+            function advanceStep() {
+                sfx.init();
+                if (state.qteActive) {
+                    resolveQte();
+                    return;
+                }
+                if (elChoices && elChoices.style.display === 'flex') {
+                    return;
+                }
+                if (state.typing) {
+                    finishTypewriter();
+                    return;
+                }
+
+                const page = PAGES[state.pageIdx];
+                if (!page) {
+                    showEnding();
+                    return;
+                }
+
+                if (state.stepIdx + 1 < page.steps.length) {
+                    state.stepIdx += 1;
+                    renderCurrentStep();
+                } else if (state.pageIdx + 1 < PAGES.length) {
+                    state.pageIdx += 1;
+                    state.stepIdx = 0;
+                    burstParticles('#c084fc', 20, false);
+                    renderCurrentStep();
+                } else {
+                    showEnding();
+                }
+            }
+
+            function showEnding() {
+                clearTimeout(state.autoTimer);
+                setFudDudLayer(false);
+                sfx.sceneTrack = 'finale';
+                updateNowPlayingHud();
+                burstParticles('#fbbf24', 38, false);
+
+                const totalScore = state.conviction + state.harmony;
+                const endScreen = getEl('ending-screen');
+                const endTitle = getEl('ending-title');
+                const endRank = getEl('ending-rank');
+                const endDesc = getEl('ending-desc');
+
+                if (totalScore >= 145) {
+                    if (endTitle) endTitle.textContent = 'TRUE 19M CAP ENCORE!';
+                    if (endRank) endRank.textContent = `RANK S • CONVICTION ${state.conviction}% • HARMONY ${state.harmony}%`;
+                    if (endDesc) endDesc.textContent = 'Legendary perfection; Aria’s crystal voice and Kura’s guitar axe shattered every shadow barrier and FUD whisper across the Demon Realm tour.';
+                } else if (totalScore >= 100) {
+                    if (endTitle) endTitle.textContent = 'SOLTOSHI CITADEL GUARDIANS!';
+                    if (endRank) endRank.textContent = `RANK A • CONVICTION ${state.conviction}% • HARMONY ${state.harmony}%`;
+                    if (endDesc) endDesc.textContent = 'Aria and Kura defended the 19M Cap Citadel and brought Soltoshi Dawn into view despite FUD turbulence along the way.';
+                } else {
+                    if (endTitle) endTitle.textContent = 'DUD-TESTED SOLTOSHI DAWN!';
+                    if (endRank) endRank.textContent = `RANK B • CONVICTION ${state.conviction}% • HARMONY ${state.harmony}%`;
+                    if (endDesc) endDesc.textContent = `Heavy FUD and dud beats (${state.fudHits}) tested the tour, yet Aria and Kura still reached Soltoshi Dawn; avoid FUD choices and hit gold zones for Rank A or Rank S!`;
+                }
+
+                if (endScreen) endScreen.classList.remove('overlay-hidden');
+            }
+
+            function resetVisualNovel() {
+                sfx.init();
+                state.pageIdx = 0;
+                state.stepIdx = 0;
+                state.conviction = 50;
+                state.harmony = 50;
+                state.enemyHp = ENEMY_MAX_HP;
+                state.fudHits = 0;
+                state.history = [];
+                state.qteActive = false;
+                state.qteResolved = false;
+                state.choiceResolved = false;
+                cancelAnimationFrame(state.qteRaf);
+                setFudDudLayer(false);
+                updateMeters();
+                syncEnemyHealthBar(false);
+
+                const titleScreen = getEl('title-screen');
+                const endScreen = getEl('ending-screen');
+                const logModal = getEl('log-modal');
+                if (titleScreen) titleScreen.classList.add('overlay-hidden');
+                if (endScreen) endScreen.classList.add('overlay-hidden');
+                if (logModal) logModal.classList.add('overlay-hidden');
+                renderCurrentStep();
+            }
+
+            const btnStart = getEl('btn-start-vn');
+            const btnReplay = getEl('btn-replay-vn');
+            const trackSelect = getEl('track-select');
+            const btnAuto = getEl('btn-auto');
+            const btnBgm = getEl('btn-bgm');
+            const btnLog = getEl('btn-log');
+            const btnCloseLog = getEl('btn-close-log');
+            const logModal = getEl('log-modal');
+            const logEntries = getEl('log-entries');
+
+            if (btnStart) btnStart.addEventListener('click', resetVisualNovel);
+            if (btnReplay) btnReplay.addEventListener('click', resetVisualNovel);
+            if (elNextBtn) elNextBtn.addEventListener('click', advanceStep);
+            if (elDialogueText) elDialogueText.addEventListener('click', advanceStep);
+
+            if (trackSelect) {
+                trackSelect.addEventListener('change', (e) => {
+                    sfx.init();
+                    sfx.trackMode = e.target.value;
+                    updateNowPlayingHud();
+                    sfx.sfxChoice(false);
+                });
+            }
+
+            if (btnAuto) {
+                btnAuto.addEventListener('click', (e) => {
+                    sfx.init();
+                    state.autoMode = !state.autoMode;
+                    e.currentTarget.classList.toggle('active', state.autoMode);
+                    if (state.autoMode && !state.typing) {
+                        state.autoTimer = setTimeout(() => advanceStep(), 1200);
+                    } else {
+                        clearTimeout(state.autoTimer);
+                    }
+                });
+            }
+
+            if (btnBgm) {
+                btnBgm.addEventListener('click', () => {
+                    sfx.init();
+                    sfx.setMuted(sfx.soundOn);
+                    btnBgm.textContent = sfx.soundOn ? 'SND:ON' : 'SND:OFF';
+                    btnBgm.classList.toggle('active', sfx.soundOn);
+                    updateNowPlayingHud();
+                });
+            }
+
+            if (btnLog && logModal && logEntries) {
+                btnLog.addEventListener('click', () => {
+                    logEntries.innerHTML = state.history.map((item) =>
+                        `<div class="log-item"><strong>${item.speaker}</strong><span>${item.text}</span></div>`
+                    ).join('');
+                    logModal.classList.remove('overlay-hidden');
+                    logEntries.scrollTop = logEntries.scrollHeight;
+                });
+            }
+
+            if (btnCloseLog && logModal) {
+                btnCloseLog.addEventListener('click', () => {
+                    logModal.classList.add('overlay-hidden');
+                });
+            }
+
+            window.addEventListener('keydown', (e) => {
+                if (e.code === 'KeyM' && btnBgm) {
+                    btnBgm.click();
+                } else if (e.code === 'Space' || e.code === 'Enter') {
+                    const titleScreen = getEl('title-screen');
+                    const endScreen = getEl('ending-screen');
+                    const titleVisible = titleScreen && !titleScreen.classList.contains('overlay-hidden');
+                    const endVisible = endScreen && !endScreen.classList.contains('overlay-hidden');
+                    const logVisible = logModal && !logModal.classList.contains('overlay-hidden');
+                    if (logVisible) return;
+                    e.preventDefault();
+                    if (titleVisible || endVisible) {
+                        resetVisualNovel();
+                    } else {
+                        advanceStep();
+                    }
+                }
+            });
+
+            window.addEventListener('resize', resizeFxCanvas);
+            resizeFxCanvas();
+            initParticles('purple');
+            syncSprites();
+            syncEnemyHealthBar(false);
+            updateNowPlayingHud();
+            requestAnimationFrame(renderFxLoop);
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initVisualNovelApp);
+        } else {
+            initVisualNovelApp();
+        }
+    })();
+    </script>
+</body>
+</html>
